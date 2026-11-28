@@ -5394,9 +5394,7 @@ return{phase:'mid',emoji:'🟡',label:'坡段中段',color:'#fbbf24',bg:'rgba(20
         <div class="sum-label">隔日沖分</div>
         <div class="sum-val ${dtCls}" style="font-size:1.4rem">${dtValid?dtScore:'—'}</div>
         <div style="font-size:.58rem;color:var(--text2);margin-top:3px;line-height:1.4">
-          ${dtScore>=60?'✅ 符合隔日沖條件':dtScore>=45?'⚠️ 邊緣':dtValid?'❌ 不符合':'❌ 硬排除'}
-          <br>（含情緒係數×${lkSentMult}）
-        </div>
+          ${dtScore>=60?'✅ 符合隔日沖條件':dtScore>=45?'⚠️ 邊緣':dtValid?'❌ 不符合':'❌ 硬排除'}        </div>
       </div>
       <div class="sum-card" style="padding:10px;text-align:center">
         <div class="sum-label">收盤位置</div>
@@ -5447,6 +5445,8 @@ return{phase:'mid',emoji:'🟡',label:'坡段中段',color:'#fbbf24',bg:'rgba(20
       </div>
       <div style="font-size:.6rem;color:var(--text2)">⚠️ 以上為昨日 T86 收盤後數據，今日籌碼約 17:30 更新，盤中僅供參考</div>
     </div>`;
+  // 巴菲特護城河 + 十年持有收益率（資料：buffett_daily.json）
+  try{ res.insertAdjacentHTML('beforeend', await buffettLookupHtml(stockInfo.code, vcpData&&vcpData.price)); }catch(_){}
 }
 (function init(){
   localStorage.removeItem('deepseek_key'); // 移除已停用的 DeepSeek key
@@ -6677,6 +6677,43 @@ function renderBuffett(){
     +th('irr15','IRR 15x','num','十年後以 15 倍本益比賣出的年化報酬')+th('irr20','IRR 20x','num')+th('irr25','IRR 25x','num')
     +th('mos','安全邊際20x','num','退場20x，以公債利率折現的內在價值相對買入價（偏樂觀）')
     +'</tr></thead><tbody>'+tr+'</tbody></table></div>';
+}
+// 個股快查用：回傳該股的巴菲特卡片 HTML（不在分析清單則顯示說明）
+async function buffettLookupHtml(code,livePrice){
+  if(!_buffettData){
+    try{const r=await fetchTO('./buffett_daily.json',8000);if(r.ok)_buffettData=await r.json();}catch(_){}
+  }
+  const box=(inner)=>`<div style="background:var(--tag);border-radius:10px;padding:10px 14px;margin-top:8px">
+    <div style="font-size:.65rem;font-weight:800;color:var(--text2);margin-bottom:6px">巴菲特護城河 + 十年持有收益率</div>${inner}</div>`;
+  const note=t=>box(`<div style="font-size:.7rem;color:var(--text2)">${t}</div>`);
+  if(!_buffettData)return note('尚無資料（buffett_daily.json 載入失敗）');
+  const r=_buffettData.find(x=>x.sym.replace(/\.TWO?$/,'')===String(code));
+  if(!r||!r.moat||!r.yoc)return note('此股票不在分析清單內（目前只分析 VCP 分數 ≥70 的前 40 檔'+(r&&r.error?'；'+_bfEsc(r.error):'')+'）');
+  const hEl=document.getElementById('buffettHurdle'),pEl=document.getElementById('buffettPE');
+  const h=Math.min(30,Math.max(1,parseFloat(hEl&&hEl.value)||10))/100, pe=(pEl&&pEl.value)||'15';
+  const y=r.yoc,m=r.moat,e=y.exits;
+  const price=livePrice>0?livePrice:y.price;
+  const fair=_bfFair(y,pe,h), d=fair?(fair-price)/fair:null;
+  const dTxt=d==null?'—':(d>=0?'低 '+(d*100).toFixed(0)+'%（現價較便宜）':'高 '+(-d*100).toFixed(0)+'%（現價偏貴）');
+  const dCol=d==null?'var(--text)':d>=0.15?'#34d399':d>=0?'var(--text)':'#f87171';
+  const items=Object.keys(_bfLab).map(k=>{
+    const c=m.checks[k],v=m.values[k];
+    const col=c===true?'#34d399':(c===false?'#f87171':'#9ca3af');
+    const vs=v==null?'無資料':(k==='roe'||k==='roic'||k==='gross_margin'?_bfPct(v):v.toFixed(2));
+    return `<div style="font-size:.68rem"><span style="color:${col}">${c===true?'✔':c===false?'✘':'？'}</span> ${_bfEsc(_bfLab[k])} <span style="color:var(--text2)">（${vs}）</span></div>`;
+  }).join('');
+  const irr=k=>{const v=e[k].irr;return `<span style="color:${v==null?'var(--text)':v>=0.1?'#34d399':v>=0.05?'var(--text)':'#f87171'};font-weight:700">${_bfPct(v)}</span>`;};
+  return box(`
+    <div style="font-size:.78rem;margin-bottom:6px"><b>${m.passed}/${m.total}</b> 項通過${m.allPass?' <span style="color:#34d399">✔ 全過</span>':''}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-bottom:8px">${items}</div>
+    <div style="font-size:.72rem;line-height:1.7">
+      合理價 <b>${fair==null?'—':fair.toFixed(1)}</b>（要求報酬 ${(h*100).toFixed(1)}%、退場 ${pe}x）・現價 ${price}
+      ・<b style="color:${dCol}">${dTxt}</b><br>
+      持有收益率 ${_bfPct(y.years[0].yoc)} → ${_bfPct(y.years[y.years.length-1].yoc)}（EPS ${y.eps0}、成長 ${_bfPct(y.growth)}）
+      ・黃金交叉 ${y.goldenCrossYear==null?'—':'第'+y.goldenCrossYear+'年'}<br>
+      十年 IRR：15x ${irr('15')}・20x ${irr('20')}・25x ${irr('25')}
+    </div>
+    <div style="font-size:.58rem;color:var(--text2);margin-top:4px">資料取自最近一次掃描的年度財報；要求報酬與退場本益比可在頁面下方巴菲特卡片調整。僅供參考。</div>`);
 }
 async function loadBuffett(){
   const cnt=document.getElementById('buffettCount');
