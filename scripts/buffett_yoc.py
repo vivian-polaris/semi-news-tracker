@@ -351,10 +351,39 @@ def vcp_items(vcp_path, min_vcp=70, top=None):
     return [(s['sym'], s['name'], s['vcp'].get('price')) for s in stocks]
 
 
-def run_on_vcp_results(vcp_results, out_path, min_vcp=70, top=30, **mod_kwargs):
-    """供 scan_vcp.py 呼叫：vcp_results 為其 filtered 清單。"""
+def exdiv_items(base_dir):
+    """近期除息日曆（exdiv_moneydj.json）內的個股（排除 00 開頭 ETF），供前端日曆標示是否合乎原則。
+    上市/上櫃後綴由 stocks_tse.json / stocks_otc.json 判斷；價格交給 yfinance info。"""
+    base = Path(base_dir)
+    try:
+        recs = json.loads((base / 'exdiv_moneydj.json').read_text(encoding='utf-8'))
+        recs = recs if isinstance(recs, list) else recs.get('records', [])
+        tse = json.loads((base / 'stocks_tse.json').read_text(encoding='utf-8')).get('stocks', {})
+        otc = json.loads((base / 'stocks_otc.json').read_text(encoding='utf-8')).get('stocks', {})
+    except Exception:
+        return []
+    items, seen = [], set()
+    for rec in recs:
+        code = str(rec.get('code') or '').strip()
+        if not code or code.startswith('00') or code in seen:
+            continue
+        if code in tse:
+            sym, ent = f'{code}.TW', tse[code]
+        elif code in otc:
+            sym, ent = f'{code}.TWO', otc[code]
+        else:
+            continue
+        seen.add(code)
+        items.append((sym, ent.get('n', code), None))
+    return items
+
+
+def run_on_vcp_results(vcp_results, out_path, min_vcp=70, top=30, extra_items=None, **mod_kwargs):
+    """供 scan_vcp.py 呼叫：vcp_results 為其 filtered 清單；extra_items（如除息股）併入並去重。"""
     items = [(r['sym'], r['name'], r['vcp'].get('price'))
              for r in vcp_results if r['vcp']['score'] >= min_vcp][:top]
+    have = {i[0] for i in items}
+    items += [i for i in (extra_items or []) if i[0] not in have]
     res = run_on_items(items, BuffettValuationModule(**mod_kwargs))
     Path(out_path).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding='utf-8')
     return res
@@ -366,6 +395,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description='巴菲特護城河 + 十年持有收益率')
     ap.add_argument('--tickers', nargs='*', help='如 2330.TW 2002.TW')
     ap.add_argument('--from-vcp', action='store_true', help='讀 vcp_daily.json 的 VCP 候選股')
+    ap.add_argument('--with-exdiv', action='store_true', help='再加入近期除息日曆內的個股')
     ap.add_argument('--vcp-file', default=str(Path(__file__).parent.parent / 'vcp_daily.json'))
     ap.add_argument('--min-vcp', type=int, default=70, help='VCP 分數下限')
     ap.add_argument('--top', type=int, default=30, help='最多分析幾檔')
@@ -380,10 +410,13 @@ def main(argv=None):
     items = []
     if a.from_vcp:
         items += vcp_items(a.vcp_file, a.min_vcp, a.top)
+    if a.with_exdiv:
+        have = {i[0] for i in items}
+        items += [i for i in exdiv_items(Path(__file__).parent.parent) if i[0] not in have]
     for t in a.tickers or []:
         items.append((t, '', a.price if len(a.tickers) == 1 else None))
     if not items:
-        ap.error('請給 --tickers 或 --from-vcp')
+        ap.error('請給 --tickers、--from-vcp 或 --with-exdiv')
 
     mod = BuffettValuationModule(a.rf, a.discount, a.growth)
     results = run_on_items(items, mod)

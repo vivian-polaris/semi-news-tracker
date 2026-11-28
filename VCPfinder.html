@@ -6499,6 +6499,23 @@ function _udFmtDiv(v){
   if(!v) return '—';
   return String(+v.toFixed(4));
 }
+// 除息日曆用：該股是否合乎巴菲特原則（資料 buffett_daily.json，需 _buffettData 已載入）
+function _udBuffettCell(code){
+  const td=(t,tip)=>'<td class="ud-hide-m" style="white-space:nowrap;font-size:.72rem"'+(tip?' title="'+tip+'"':'')+'>'+t+'</td>';
+  if(/^00/.test(code)) return td('<span style="color:var(--text2)">ETF 不適用</span>');
+  if(!_buffettData) return td('<span style="color:var(--text2)">…</span>');
+  const r=_buffettData.find(x=>x.sym.replace(/\.TWO?$/,'')===code);
+  if(!r) return td('<span style="color:var(--text2)">未分析</span>','不在最近一次分析清單內');
+  if(!r.moat) return td('<span style="color:var(--text2)">無資料</span>',_bfEsc(r.error||''));
+  const m=r.moat;
+  const dots=Object.keys(_bfLab).map(k=>{
+    const c=m.checks[k];
+    return '<span style="display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:1px;background:'+(c===true?'#22c55e':c===false?'#ef4444':'#9ca3af')+'"></span>';
+  }).join('');
+  const bad=Object.keys(_bfLab).filter(k=>m.checks[k]!==true).map(k=>_bfLab[k]+(m.checks[k]===null?'（無資料）':'')).join('、');
+  const badge=m.allPass?'<b style="color:#16a34a">✔ 符合</b>':'<b>'+m.passed+'/'+m.total+'</b>';
+  return td(dots+' '+badge,m.allPass?'6 項全過':'未通過：'+_bfEsc(bad));
+}
 function renderUpcomingDiv(){
   const body=document.getElementById('upcomingDivBody');
   if(!body) return;
@@ -6541,12 +6558,13 @@ function renderUpcomingDiv(){
     html+='<tr class="'+(band?'ud-b1':'ud-b0')+'">'
         +'<td class="ud-dt'+(diff<=3?' soon':'')+'">'+r.key.slice(5).replace('-','/')+'（'+wk[r.d.getDay()]+'）<small>'+rel+'</small></td>'
         +'<td class="cd">'+r.code+'</td><td class="nm" title="'+r.name+'">'+r.name+tag+'</td>'
+        +_udBuffettCell(r.code)
         +'<td class="num">'+_udFmtDiv(r.div)+'</td>'
         +'<td class="num ud-hide-m'+(yld==='—'?'':' ud-yh')+'">'+yld+'</td>'
         +'<td class="num ud-hide-m">'+r.pay+'</td></tr>';
   });
   body.innerHTML='<div class="ud-scroll"><table class="ud-tbl"><thead><tr>'
-    +'<th>除息日</th><th>代號</th><th>名稱</th><th class="num">現金股利</th><th class="num ud-hide-m" title="本次配息 ÷ 目前股價，不是年化殖利率（月配/季配 ETF 會偏低）">本次殖利率</th><th class="num ud-hide-m">發放日</th>'
+    +'<th>除息日</th><th>代號</th><th>名稱</th><th title="巴菲特六項護城河通過數（ROE/ROIC/CapEx/FCF/負債/毛利率）；ETF 不適用">巴菲特原則</th><th class="num">現金股利</th><th class="num ud-hide-m" title="本次配息 ÷ 目前股價，不是年化殖利率（月配/季配 ETF 會偏低）">本次殖利率</th><th class="num ud-hide-m">發放日</th>'
     +'</tr></thead><tbody>'+html+'</tbody></table></div>';
 }
 
@@ -6722,6 +6740,7 @@ async function loadBuffett(){
     if(!r.ok) throw new Error(r.status);
     _buffettData=await r.json();
     renderBuffett();
+    if(typeof renderUpcomingDiv==='function'&&_udRawRecords) renderUpcomingDiv();
   }catch(e){
     if(cnt) cnt.textContent='尚無資料';
     const b=document.getElementById('buffettBody');

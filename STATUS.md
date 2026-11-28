@@ -58,6 +58,7 @@
 
 | 日期 | 變更 | commit |
 |------|------|--------|
+| 2026-11-29 | 近期除息日曆加「巴菲特原則」欄；buffett_yoc 新增 exdiv_items()/--with-exdiv，scan_vcp --buffett 併入除息個股（buffett_daily.json 約 64 檔） |
 | 2026-11-29 | 個股快查結果加巴菲特護城河/合理價區塊（僅限 buffett_daily.json 內的股票）；修復個股快查因 `lkSentMult` 未定義（11/17 刪情緒係數遺留）而整個渲染中斷的 bug | 本次 |
 | 2026-11-28 | 巴菲特卡片新增「合理價」「現價 vs 合理價」欄（要求報酬/退場本益比可調），所有欄位可點標題排序 |
 | 2026-11-28 | 前端加「巴菲特護城河 + 十年持有收益率」卡；vcp_scan.yml 加 --buffett 並提交 buffett_daily.json |
