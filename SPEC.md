@@ -84,6 +84,11 @@ GitHub Actions（自動排程）
 - Pivot位置：現價距突破線 %（綠=0~+3%，黃=±2%，紅=>+8%）
 - 賣出壓力：超買信號（0–100）
 
+### 6.5 綜合推薦 Top 3 `renderTop3()`（VCPfinder.html 最上方）
+- 候選：buffett_daily.json 內且有掃描結果（allResults）者；評分＝CANSLIM 通過數/7×40 ＋ 護城河通過數/6×35 ＋ 合理價折價（40% 為滿分）×25，規則計算、不呼叫 AI；每 3 秒檢查資料簽章，變動才重畫
+- 近期除息日曆含 CANSLIM 評分欄（`_udCanslimCell`）；舊的「近期除息提醒橫幅」已移除，日曆保留
+- 掃描 Yahoo 備援：`fetchYahoo(sym,{scan:true})` 有斷路器（連續失敗 6 次整輪停用）與單檔 12 秒預算，避免 proxy 全死時掃描卡數小時
+
 ### 7. 巴菲特護城河 + 十年收益率 `scripts/buffett_yoc.py`
 - **介面**：`BuffettValuationModule(risk_free, discount_rate, growth).analyze(sym, price, ticker)`；函式版 `analyze_buffett_yield_on_cost()`；批次 `run_on_vcp_results()`
 - **資料**：yfinance 年度財報（income_stmt/balance_sheet/cashflow + info）；買入價沿用 `vcp_daily.json` 的 `vcp.price`，可傳入現成 Ticker 物件共用快取

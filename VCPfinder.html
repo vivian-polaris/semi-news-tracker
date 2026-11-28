@@ -595,6 +595,15 @@ footer a:hover{text-decoration:underline}
   <div id="weeklyOutlookTime" style="font-size:.62rem;color:var(--text2);margin-top:8px;text-align:right"></div>
 </div>
 
+<!-- ── 綜合推薦 Top 3（CANSLIM + 巴菲特；規則計算，不呼叫 AI）── -->
+<div id="top3Wrap" class="lcard" style="margin:10px 0 12px;border:1.5px solid var(--purple)">
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+    <span style="font-size:.75rem;font-weight:800;color:var(--purple);letter-spacing:.06em">今日綜合推薦 Top 3</span>
+    <span style="font-size:.6rem;color:var(--text2);background:var(--tag);padding:2px 8px;border-radius:8px">CANSLIM 40% ＋ 巴菲特護城河 35% ＋ 估值折價 25%</span>
+  </div>
+  <div id="top3Body" style="font-size:.78rem;color:var(--text2)">等待掃描與基本面資料…</div>
+</div>
+
 <!-- ── 個股快查（置頂）── -->
 <div class="lcard" style="margin:10px 0 12px">
   <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
@@ -876,8 +885,6 @@ footer a:hover{text-decoration:underline}
   <button id="portfolioBtn" onclick="loadPortfolioHistory()" style="display:none;flex-shrink:0;padding:9px 16px;background:var(--card);border:1.5px solid var(--purple);border-radius:6px;color:var(--purple);font-size:.78rem;font-weight:700;cursor:pointer">📊 本月績效</button>
 </div>
 <div id="scanCacheNote" style="display:none;font-size:.72rem;color:var(--text2);margin:-2px 0 6px;padding-left:2px"></div>
-<!-- ── 近期除息提醒橫幅 ── -->
-<div id="exDivBanner" style="display:none;margin:4px 0 8px;padding:8px 14px;background:rgba(251,191,36,.1);border:1.5px solid rgba(251,191,36,.4);border-radius:10px;font-size:.75rem"></div>
 
 <!-- ── Filters ── -->
 <div class="filter-box" id="filterBox" style="display:none">
@@ -1913,58 +1920,6 @@ function renderGeoStatus(status,date){
   }
   if(time) time.textContent=date?(date+(status?'  已記錄':' · 尚未確認')):'';
 }
-// ── 近期除息提醒橫幅（VCP 表上方，≤14天亮起）────────────────────────────
-// 顯示重要大型股的除息資訊，不管是否符合 VCP 形態
-const WATCHLIST_EX=[
-  '2330','2317','2382','2412','2454','3008','2308',  // 半導體
-  '2881','2882','2886','2884','2885','2892','2883',  // 金融
-  '2002','1301','1303','2207','2301','2303',          // 傳產/電子
-];
-
-function renderExDivBanner(){
-  const banner=document.getElementById('exDivBanner');
-  if(!banner||!Object.keys(exDivMap2026).length)return;
-  const today=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
-  const todayDate=new Date(today);
-
-  const hits=[];
-  Object.entries(exDivMap2026).forEach(([code,mmdd])=>{
-    if(typeof mmdd!=='string')return;
-    const [mm,dd]=mmdd.split('/');
-    const exDate=new Date(2026,parseInt(mm)-1,parseInt(dd));
-    const daysLeft=Math.round((exDate-todayDate)/86400000);
-    if(daysLeft<1||daysLeft>30)return;  // 不含當日
-    const isWatchlist=WATCHLIST_EX.includes(code);
-    // 取名稱（stockPriceMap → twseDailyMap 股票清單 → 代號）
-    const name=stockPriceMap[code]?.n
-      ||(twseDailyMap?.tseStocks||[]).find(s=>s.code===code)?.name
-      ||(twseDailyMap?.otcStocks||[]).find(s=>s.code===code)?.name
-      ||code;
-    hits.push({code,name,mmdd,daysLeft,isWatchlist,exDate});
-  });
-
-  if(!hits.length){banner.style.display='none';return;}
-
-  // 排序：天數近的在前，重要股優先
-  hits.sort((a,b)=>a.daysLeft-b.daysLeft||(b.isWatchlist-a.isWatchlist));
-
-  const items=hits.slice(0,8).map(h=>{
-    const col=h.daysLeft<=3?'#f87171':h.daysLeft<=7?'#fbbf24':'#34d399';
-    const dayTxt=h.daysLeft===1?'明天除息':h.daysLeft+'天後除息';
-    const warn=h.daysLeft<=3?'⚠️ ':'';
-    return `<span style="display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:3px 8px;margin:2px">
-      <span style="font-weight:800;color:${col}">${warn}${h.code}</span>
-      <span style="color:var(--text)">${h.name}</span>
-      <span style="color:var(--text2);font-size:.68rem">${h.mmdd} 除息</span>
-      <span style="font-size:.65rem;font-weight:700;color:${col}">${dayTxt}</span>
-    </span>`;
-  }).join('');
-
-  banner.innerHTML=`<span style="font-weight:800;color:#fbbf24;margin-right:6px">📅 近期除息</span>${items}
-    <div style="font-size:.62rem;color:var(--text2);margin-top:5px">💡 除息當天指數會技術性下跳，不是真正跌勢。若填息順利，盤勢回穩。VCP 掃描結果不含除息判斷，請自行評估。</div>`;
-  banner.style.display='block';
-}
-
 function loadGeoStatus(){
   const saved=lsGet('geo_status');
   if(saved){
@@ -3247,7 +3202,12 @@ async function prefetchLivePrices(stocks){
     await Promise.all(batches.slice(i,i+2).map(b=>fetchLiveQuoteBatch(b).catch(()=>{})));
 }
 
-async function fetchYahoo(sym){
+// 掃描時的 Yahoo 備援斷路器：本地資料不足 55 天的股票（新上市/新 ETF）才會走備援；
+// 若 proxy 全死（403/CORS），連續失敗達門檻就整輪停用，避免每檔卡 3 網址×6 proxy×10 秒（曾造成掃描數小時無結果）
+let _yfFailStreak=0;
+const YF_BREAKER=6;
+async function fetchYahoo(sym,opts){
+  const scanMode=!!(opts&&opts.scan);
   // 優先：本地預存 OHLCV（方案 A，永遠有資料）
   const code=sym.split('.')[0];
   const pre=stockPriceMap[code];
@@ -3279,26 +3239,32 @@ async function fetchYahoo(sym){
     arr._yahooName=r.meta?.longName||r.meta?.shortName||null;
     return arr.length>0?arr:null;
   };
+  // 掃描模式：斷路器已跳開 → 不再打網路，直接用 localStorage 快取或回 null
+  const skipNet=scanMode&&_yfFailStreak>=YF_BREAKER;
+  const tBudget=Date.now()+(scanMode?12000:60000);   // 單檔總時間上限
   // 嘗試 v8（主）和 v8 query2（備）兩個 endpoint
   const bases=[
     `https://query1.finance.yahoo.com/v8/finance/chart/${sym}?interval=1d&range=2y&includePrePost=false`,
     `https://query2.finance.yahoo.com/v8/finance/chart/${sym}?interval=1d&range=2y&includePrePost=false`,
     `https://query1.finance.yahoo.com/v8/finance/chart/${sym}?interval=1d&range=1y&includePrePost=false`,
   ];
-  for(const base of bases){
+  for(const base of (skipNet?[]:bases)){
     for(const px of PROXIES){
+      if(Date.now()>tBudget) break;
       const url=px?px+encodeURIComponent(base):base;
       try{
-        const res=await fetchTO(url,10000);if(!res.ok)continue;
+        const res=await fetchTO(url,scanMode?5000:10000);if(!res.ok)continue;
         const json=await res.json();
         const arr=parseYahooJson(json);
         if(arr){
           lsSet('yf_'+sym,{closes:arr.slice(0,60).map(d=>d.close),name:arr._yahooName,ts:Date.now()});
+          _yfFailStreak=0;
           return arr;
         }
       }catch(_){}
     }
   }
+  if(scanMode&&!skipNet) _yfFailStreak++;
   // 最後備援：localStorage 快取（顯示舊資料）
   const cached=lsGet('yf_'+sym);
   if(cached?.data?.closes){
@@ -3573,6 +3539,7 @@ async function startScan(){
   if(cancelBtn) cancelBtn.style.display='';
   pW.classList.add('show'); err.style.display='none';
   allResults=[];
+  _yfFailStreak=0;
   chipsMap={};
   twseFundMap={};
   const cNoteEl=document.getElementById('scanCacheNote');
@@ -3646,7 +3613,7 @@ async function startScan(){
     await Promise.all(batch.map(async s=>{
       if(scanCancelled)return;
       const sym=`${s.code}.${s.ex}`;
-      const data=await fetchYahoo(sym);
+      const data=await Promise.race([fetchYahoo(sym,{scan:true}),delay(20000).then(()=>null)]).catch(()=>null);
       const vcp=data?calcVCP(data):null;
       if(!data)failed++;
       if(vcp&&vcp.score>=40) vcpFound++;
@@ -3680,6 +3647,7 @@ async function startScan(){
   scanning=false; btn.disabled=false;
   btn.textContent='重新掃描';
   cancelBtn.style.display='none';
+  try{ if(typeof renderUpcomingDiv==='function'&&_udRawRecords) renderUpcomingDiv(); }catch(_){}  // 除息日曆的 CANSLIM 評分
   // 第二階段：只補 Yahoo Finance（針對 twseDailyMap 裡沒有資料的股票）
   const fundCandidates=allResults.filter(r=>r.vcp&&r.vcp.score>=40&&!r.noData&&!r.fund);
   if(fundCandidates.length>0&&!scanCancelled){
@@ -5510,9 +5478,8 @@ return{phase:'mid',emoji:'🟡',label:'坡段中段',color:'#fbbf24',bg:'rgba(20
   // 頁面載入：同時載入所有靜態資料，完成後顯示新聞/時鐘
   loadExDiv2026().catch(()=>{});
   loadConfCalendar().catch(()=>{});
-  // 本週大盤展望 + 除息橫幅：等除息+法說曆載入後再跑
+  // 本週大盤展望：等除息+法說曆載入後再跑
   Promise.all([loadExDiv2026().catch(()=>{}), loadConfCalendar().catch(()=>{})]).then(()=>{
-    renderExDivBanner();           // 近期除息提醒（立即，不用 AI）
     loadWeeklyOutlook(false,true).catch(()=>{});  // 只顯示快取，不自動呼叫 AI
   });
   Promise.all([loadTWSEDaily(), loadStockPrices()]).finally(()=>{
@@ -6499,6 +6466,20 @@ function _udFmtDiv(v){
   if(!v) return '—';
   return String(+v.toFixed(4));
 }
+// 除息日曆用：CANSLIM 評分（沿用掃描結果 allResults 的 vcp/基本面/籌碼；掃描完成後會自動重畫）
+function _udCanslimCell(code){
+  const td=(t,tip)=>'<td style="white-space:nowrap;font-size:.72rem"'+(tip?' title="'+tip+'"':'')+'>'+t+'</td>';
+  const gray=t=>'<span style="color:var(--text2)">'+t+'</span>';
+  if(/^00/.test(code)) return td(gray('ETF 不適用'));
+  const r=(typeof allResults!=='undefined')?allResults.find(x=>x.code===code):null;
+  if(!r||!r.vcp) return td(gray(typeof scanning!=='undefined'&&scanning?'掃描中…':'無資料'),'需有足夠股價資料（≥55 日）並完成掃描');
+  const cs=calcCANSLIM(r.vcp,r.fund||null,chipsMap[code]||null);
+  const col=cs.total>=5?'#16a34a':cs.total>=3?'#d97706':'#dc2626';
+  const L='CANSLIM'.split('');
+  const tip=L.map(k=>k+(cs[k]===true?'✓':cs[k]===false?'✗':'?')+' '+csDesc(k)).join('&#10;');
+  const letters=L.map(k=>'<span style="color:'+(cs[k]===true?'#16a34a':cs[k]===false?'#dc2626':'#9ca3af')+'">'+k+'</span>').join('');
+  return td('<b style="color:'+col+'">'+cs.total+'/7</b> <span style="font-size:.62rem;letter-spacing:1px">'+letters+'</span>',tip);
+}
 // 除息日曆用：該股是否合乎巴菲特原則（資料 buffett_daily.json，需 _buffettData 已載入）
 function _udBuffettCell(code){
   const td=(t,tip)=>'<td class="ud-hide-m" style="white-space:nowrap;font-size:.72rem"'+(tip?' title="'+tip+'"':'')+'>'+t+'</td>';
@@ -6558,13 +6539,14 @@ function renderUpcomingDiv(){
     html+='<tr class="'+(band?'ud-b1':'ud-b0')+'">'
         +'<td class="ud-dt'+(diff<=3?' soon':'')+'">'+r.key.slice(5).replace('-','/')+'（'+wk[r.d.getDay()]+'）<small>'+rel+'</small></td>'
         +'<td class="cd">'+r.code+'</td><td class="nm" title="'+r.name+'">'+r.name+tag+'</td>'
+        +_udCanslimCell(r.code)
         +_udBuffettCell(r.code)
         +'<td class="num">'+_udFmtDiv(r.div)+'</td>'
         +'<td class="num ud-hide-m'+(yld==='—'?'':' ud-yh')+'">'+yld+'</td>'
         +'<td class="num ud-hide-m">'+r.pay+'</td></tr>';
   });
   body.innerHTML='<div class="ud-scroll"><table class="ud-tbl"><thead><tr>'
-    +'<th>除息日</th><th>代號</th><th>名稱</th><th title="巴菲特六項護城河通過數（ROE/ROIC/CapEx/FCF/負債/毛利率）；ETF 不適用">巴菲特原則</th><th class="num">現金股利</th><th class="num ud-hide-m" title="本次配息 ÷ 目前股價，不是年化殖利率（月配/季配 ETF 會偏低）">本次殖利率</th><th class="num ud-hide-m">發放日</th>'
+    +'<th>除息日</th><th>代號</th><th>名稱</th><th title="CANSLIM 七項評分（C 盈餘成長・A 年度ROE・N 近新高・S 供給緊縮・L 領漲・I 法人買超・M 大盤趨勢）；需等掃描完成">CANSLIM</th><th title="巴菲特六項護城河通過數（ROE/ROIC/CapEx/FCF/負債/毛利率）；ETF 不適用">巴菲特原則</th><th class="num">現金股利</th><th class="num ud-hide-m" title="本次配息 ÷ 目前股價，不是年化殖利率（月配/季配 ETF 會偏低）">本次殖利率</th><th class="num ud-hide-m">發放日</th>'
     +'</tr></thead><tbody>'+html+'</tbody></table></div>';
 }
 
@@ -6733,6 +6715,70 @@ async function buffettLookupHtml(code,livePrice){
     </div>
     <div style="font-size:.58rem;color:var(--text2);margin-top:4px">資料取自最近一次掃描的年度財報；要求報酬與退場本益比可在頁面下方巴菲特卡片調整。僅供參考。</div>`);
 }
+// ── 綜合推薦 Top 3：CANSLIM（掃描結果）× 巴菲特護城河/合理價（buffett_daily.json）──
+let _top3Sig='';
+function _t3Rank(){
+  if(!_buffettData||typeof allResults==='undefined'||!allResults.length)return null;
+  const hEl=document.getElementById('buffettHurdle'),pEl=document.getElementById('buffettPE');
+  const h=Math.min(30,Math.max(1,parseFloat(hEl&&hEl.value)||10))/100, pe=(pEl&&pEl.value)||'15';
+  const out=[];
+  _buffettData.forEach(b=>{
+    if(!b.moat||!b.yoc)return;
+    const code=b.sym.replace(/\.TWO?$/,'');
+    const r=allResults.find(x=>x.code===code);
+    if(!r||!r.vcp)return;
+    const cs=calcCANSLIM(r.vcp,r.fund||null,chipsMap[code]||null);
+    const y=b.yoc, price=r.vcp.price>0?r.vcp.price:y.price;
+    const fair=_bfFair(y,pe,h), disc=fair?(fair-price)/fair:null;
+    const csS=cs.total/7, moatS=b.moat.passed/b.moat.total, valS=disc==null?0:Math.min(1,Math.max(0,disc/0.4));
+    out.push({code,name:b.name||r.name,r,b,cs,y,price,fair,disc,h,pe,
+      score:Math.round(100*(0.4*csS+0.35*moatS+0.25*valS))});
+  });
+  out.sort((a,b)=>b.score-a.score||b.cs.total-a.cs.total);
+  return out;
+}
+function renderTop3(){
+  const body=document.getElementById('top3Body'); if(!body)return;
+  const scanning_=(typeof scanning!=='undefined'&&scanning);
+  const sig=(typeof allResults!=='undefined'?allResults.length:0)+'|'+(_buffettData?_buffettData.length:0)+'|'+scanning_+'|'+(document.getElementById('buffettHurdle')||{}).value+'|'+(document.getElementById('buffettPE')||{}).value;
+  if(sig===_top3Sig)return; _top3Sig=sig;
+  const rank=_t3Rank();
+  if(!rank){body.innerHTML='等待掃描與基本面資料…（需 buffett_daily.json 與掃描結果）';return;}
+  if(!rank.length){body.innerHTML='目前沒有同時具備 CANSLIM 與巴菲特資料的股票。';return;}
+  const top=rank.slice(0,3), L='CANSLIM'.split('');
+  const cards=top.map((o,i)=>{
+    const m=o.b.moat, y=o.y, e=y.exits, v=o.r.vcp;
+    const csOk=L.filter(k=>o.cs[k]===true), csNo=L.filter(k=>o.cs[k]===false);
+    const mOk=Object.keys(_bfLab).filter(k=>m.checks[k]===true), mNo=Object.keys(_bfLab).filter(k=>m.checks[k]!==true);
+    const val=(k,x)=>x==null?'':(k==='roe'||k==='roic'||k==='gross_margin'?_bfPct(x):x.toFixed(2));
+    const mOkTxt=mOk.map(k=>_bfLab[k]+(m.values[k]!=null?'('+val(k,m.values[k])+')':'')).join('、')||'無';
+    const dTxt=o.disc==null?'—':(o.disc>=0?'低於合理價 '+(o.disc*100).toFixed(0)+'%':'高於合理價 '+(-o.disc*100).toFixed(0)+'%');
+    const risks=[];
+    if(csNo.length)risks.push('CANSLIM 未過：'+csNo.map(k=>k+' '+csDesc(k)).join('、'));
+    if(mNo.length)risks.push('護城河未過：'+mNo.map(k=>_bfLab[k]+(m.checks[k]===null?'（無資料）':'')).join('、'));
+    if(o.disc!=null&&o.disc<0)risks.push('現價高於合理價，估值偏貴');
+    if(y.growth>=0.12)risks.push('EPS 成長假設達上限 12%，景氣高峰時可能高估');
+    const medal=['🥇','🥈','🥉'][i];
+    return `<div style="background:var(--tag);border-radius:10px;padding:12px 14px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+        <div><span style="font-size:1.1rem">${medal}</span> <b style="font-size:.95rem">${_bfEsc(o.code)} ${_bfEsc(o.name)}</b></div>
+        <div style="font-size:1.25rem;font-weight:800;color:var(--purple)">${o.score}<span style="font-size:.6rem;color:var(--text2)"> 分</span></div>
+      </div>
+      <div style="font-size:.7rem;color:var(--text2);margin:2px 0 8px">現價 ${o.price}・合理價 ${o.fair==null?'—':o.fair.toFixed(1)}（${(o.h*100).toFixed(0)}% 報酬・退場 ${o.pe}x）・<b>${dTxt}</b></div>
+      <div style="font-size:.74rem;line-height:1.65">
+        <div><b style="color:#34d399">CANSLIM ${o.cs.total}/7</b>：${csOk.length?csOk.map(k=>k+' '+csDesc(k)).join('、'):'無通過項'}</div>
+        <div style="margin-top:3px"><b style="color:#34d399">護城河 ${m.passed}/${m.total}</b>：${_bfEsc(mOkTxt)}</div>
+        <div style="margin-top:3px"><b>十年持有</b>：收益率 ${_bfPct(y.years[0].yoc)} → ${_bfPct(y.years[y.years.length-1].yoc)}；IRR 15x ${_bfPct(e['15'].irr)}／20x ${_bfPct(e['20'].irr)}／25x ${_bfPct(e['25'].irr)}</div>
+        <div style="margin-top:3px"><b>技術面</b>：VCP ${v.score} 分${v.stage2?'、Stage 2 多頭排列':''}，距 52 週高 ${v.pctH!=null?v.pctH+'%':'—'}</div>
+        ${risks.length?`<div style="margin-top:5px;color:#f59e0b">⚠️ ${_bfEsc(risks.join('；'))}</div>`:''}
+      </div></div>`;
+  }).join('');
+  body.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px">${cards}</div>
+    <div style="font-size:.6rem;color:var(--text2);margin-top:8px;line-height:1.6">
+      候選範圍：已有巴菲特分析資料的股票（VCP≥70 前 40 檔＋近期除息個股，共 ${_buffettData.length} 檔）中，同時有掃描結果者。評分＝CANSLIM 通過數/7×40 ＋ 護城河通過數/6×35 ＋ 合理價折價（40% 折價為滿分）×25。
+      全部由規則計算，非 AI 判斷，僅供參考，非投資建議。${scanning_?'（掃描進行中，結果會隨資料更新）':''}</div>`;
+}
+setInterval(()=>{try{renderTop3();}catch(_){}},3000);
 async function loadBuffett(){
   const cnt=document.getElementById('buffettCount');
   try{
