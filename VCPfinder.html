@@ -614,6 +614,16 @@ footer a:hover{text-decoration:underline}
   <div id="lookupResult" style="margin-top:12px;display:none"></div>
 </div>
 
+<!-- ── 今日重點新聞（資料：news_daily.json，由 scripts/fetch_news.py 產生；只列 ≤5 則）── -->
+<div id="newsWrap" class="lcard" style="margin:10px 0 12px;display:none">
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+    <span style="font-size:.75rem;font-weight:800;color:var(--purple);letter-spacing:.06em">今日重點新聞</span>
+    <span id="newsTime" style="font-size:.6rem;color:var(--text2)"></span>
+  </div>
+  <div id="newsBody" style="font-size:.76rem"></div>
+  <div style="font-size:.6rem;color:var(--text2);margin-top:6px;line-height:1.5">新聞無法預測股市。🗓 預定事件＝日期已知可提前準備，但結果無法預測；只列重要的 5 則以內，來源：鉅亨網。</div>
+</div>
+
 <!-- ── 巴菲特護城河 + 十年持有收益率（資料：buffett_daily.json，由 scripts/buffett_yoc.py 產生）── -->
 <details id="buffettWrap" class="lcard" style="margin:0 0 12px">
   <summary style="cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -6440,6 +6450,26 @@ function _udBuffettCell(code){
 //  ① 趨勢：現價 > MA200（資料不足 200 日用 MA150）　② 回撤：近一年最大回撤 < 20%
 //  ③ 價格報酬：近一年價格漲幅 ≥ 0（高股息 ETF 若價格長期下跌＝配息吃到本金，配得多不代表賺得多）
 //  ④ 流動性：20 日均量 ≥ 1,000 張　⑤ 波動：近 60 日年化波動 < 30%
+// 今日重點新聞（讀 ./news_daily.json；標題為外部資料，一律跳脫；連結只用數字 id 組成）
+async function loadNews(){
+  try{
+    const r=await fetchTO('./news_daily.json',8000); if(!r.ok)return;
+    const d=await r.json(); const items=(d&&d.items)||[]; if(!items.length)return;
+    const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    document.getElementById('newsBody').innerHTML=items.slice(0,5).map(i=>{
+      const id=String(i.id).replace(/\D/g,'');
+      const tags=(i.tags||[]).map(t=>'<span style="font-size:.58rem;background:var(--tag);color:var(--purple);padding:1px 6px;border-radius:6px;margin-right:3px">'+esc(t)+'</span>').join('');
+      const sch=i.scheduled?'<span style="font-size:.58rem;background:rgba(245,158,11,.18);color:#f59e0b;padding:1px 6px;border-radius:6px;margin-right:3px">🗓 預定事件</span>':'';
+      const codes=(i.codes||[]).length?' <span style="color:var(--text2);font-size:.62rem">相關：'+i.codes.map(esc).join('、')+'</span>':'';
+      return '<div style="padding:6px 0;border-bottom:1px solid var(--border)">'+sch+tags
+        +'<a href="https://news.cnyes.com/news/id/'+id+'" target="_blank" rel="noopener" style="color:var(--text);font-weight:700;text-decoration:none">'+esc(i.title)+'</a>'
+        +'<div style="font-size:.64rem;color:var(--text2);margin-top:2px">'+esc(i.time)+' · '+esc(i.why)+codes+'</div></div>';
+    }).join('');
+    document.getElementById('newsTime').textContent='更新：'+esc(d.generated||'');
+    document.getElementById('newsWrap').style.display='block';
+  }catch(_){}
+}
+window.addEventListener('load',()=>setTimeout(loadNews,1500));
 function _udEtfCell(code){
   const td=(t,tip)=>'<td colspan="2" style="white-space:nowrap;font-size:.72rem"'+(tip?' title="'+tip+'"':'')+'>'+t+'</td>';
   const gray=t=>'<span style="color:var(--text2)">'+t+'</span>';
