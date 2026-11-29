@@ -860,7 +860,7 @@ footer a:hover{text-decoration:underline}
 
 <!-- ── Summary + Rescan Row ── -->
 <div id="sumGrid" style="display:none;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap">
-  <div class="sum-card" style="flex:1;min-width:0;padding:6px 10px;display:flex;align-items:baseline;gap:6px;white-space:nowrap">
+  <div class="sum-card" style="flex:1;min-width:0;padding:6px 10px;display:flex;align-items:baseline;gap:2px 6px;flex-wrap:wrap">
     <span style="font-size:.72rem;color:var(--text2)">已掃描</span>
     <span class="sum-val" id="sumScanned" style="color:var(--purple);font-size:1.1rem;font-weight:700">—</span>
     <span style="font-size:.75rem;color:var(--text2)">支</span>
@@ -6412,6 +6412,45 @@ function _udBuffettCell(code){
   const badge=m.allPass?'<b style="color:#16a34a">✔ 符合</b>':'<b>'+m.passed+'/'+m.total+'</b>';
   return td(dots+' '+badge,m.allPass?'6 項全過':'未通過：'+_bfEsc(bad));
 }
+// 除息日曆用：ETF 沒有 EPS/ROE/護城河，CANSLIM 與巴菲特不適用 → 改用「ETF 體質」5 項價量準則（只用本地價量資料）
+//  ① 趨勢：現價 > MA200（資料不足 200 日用 MA150）　② 回撤：近一年最大回撤 < 20%
+//  ③ 價格報酬：近一年價格漲幅 ≥ 0（高股息 ETF 若價格長期下跌＝配息吃到本金，配得多不代表賺得多）
+//  ④ 流動性：20 日均量 ≥ 1,000 張　⑤ 波動：近 60 日年化波動 < 30%
+function _udEtfCell(code){
+  const td=(t,tip)=>'<td colspan="2" style="white-space:nowrap;font-size:.72rem"'+(tip?' title="'+tip+'"':'')+'>'+t+'</td>';
+  const gray=t=>'<span style="color:var(--text2)">'+t+'</span>';
+  const e=(typeof stockPriceMap!=='undefined'&&stockPriceMap)?stockPriceMap[code]:null;
+  const c0=e&&e.c, v=e&&e.v;
+  // 股價資料未還原分割：單日漲跌幅超過 ±20%（ETF 漲跌幅上限 10%）視為分割／資料斷層，把斷層前的價格接平
+  let c=c0;
+  if(c0&&c0.length>1){ c=[c0[0]]; for(let i=0;i<c0.length-1;i++){ const r=c0[i+1]>0?c0[i]/c0[i+1]-1:0; c.push(Math.abs(r)>0.2?c[i]:c[i]/(1+r)); } }
+  if(!c||c.length<120) return td(gray('ETF · 資料不足（需 ≥120 日價量）'),'ETF 不適用 CANSLIM／巴菲特；改看 ETF 體質 5 項，需足夠的價量資料');
+  const n=Math.min(c.length,252);
+  const k=c.length>=200?200:150;
+  const maL=c.slice(0,k).reduce((a,b)=>a+b,0)/k;
+  let peak=0,mdd=0;
+  for(let i=n-1;i>=0;i--){ if(c[i]>peak)peak=c[i]; if(peak>0)mdd=Math.max(mdd,(peak-c[i])/peak); }
+  const ret=(c[0]-c[n-1])/c[n-1];
+  const rs=[]; for(let i=0;i<Math.min(60,c.length-1);i++) if(c[i+1]>0) rs.push(c[i]/c[i+1]-1);
+  const mu=rs.reduce((a,b)=>a+b,0)/(rs.length||1);
+  const vol=Math.sqrt(rs.reduce((a,b)=>a+(b-mu)*(b-mu),0)/(rs.length||1))*Math.sqrt(252);
+  const vv=v?v.slice(0,20).filter(x=>x>0):[];
+  const avgV=vv.length?vv.slice().sort((a,b)=>a-b)[Math.floor(vv.length/2)]:null;   // 股；取中位數避免單日異常值
+  const pc=x=>(x*100).toFixed(1)+'%';
+  const items=[
+    [c[0]>maL, '趨勢：現價 '+(c[0]>maL?'>':'≤')+' MA'+k],
+    [mdd<0.20, '近一年最大回撤 '+pc(mdd)+'（需 <20%）'],
+    [ret>=0, '近一年價格報酬 '+pc(ret)+'（需 ≥0，否則配息可能吃到本金）'],
+    [avgV!=null&&avgV>=1000000, '20 日中位量 '+(avgV==null?'無資料':Math.round(avgV/1000).toLocaleString('en-US')+' 張')+'（需 ≥1,000 張）'],
+    [vol<0.30, '近 60 日年化波動 '+pc(vol)+'（需 <30%）'],
+  ];
+  const ok=items.filter(x=>x[0]).length;
+  const col=ok>=4?'#16a34a':ok>=3?'#d97706':'#dc2626';
+  const lab=ok>=4?'✔ 體質佳':ok>=3?'普通':'偏弱';
+  const dots=items.map(x=>'<span style="display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:1px;background:'+(x[0]?'#22c55e':'#ef4444')+'"></span>').join('');
+  return td('<span style="color:var(--text2);font-size:.62rem">ETF體質</span> '+dots+' <b style="color:'+col+'">'+ok+'/5</b> <span style="color:'+col+'">'+lab+'</span>',
+    items.map(x=>(x[0]?'✓ ':'✗ ')+x[1]).join('&#10;'));
+}
 function renderUpcomingDiv(){
   const body=document.getElementById('upcomingDivBody');
   if(!body) return;
@@ -6454,14 +6493,13 @@ function renderUpcomingDiv(){
     html+='<tr class="'+(band?'ud-b1':'ud-b0')+'">'
         +'<td class="ud-dt'+(diff<=3?' soon':'')+'">'+r.key.slice(5).replace('-','/')+'（'+wk[r.d.getDay()]+'）<small>'+rel+'</small></td>'
         +'<td class="cd">'+r.code+'</td><td class="nm" title="'+r.name+'">'+r.name+tag+'</td>'
-        +_udCanslimCell(r.code)
-        +_udBuffettCell(r.code)
+        +(isEtf(r.code)?_udEtfCell(r.code):_udCanslimCell(r.code)+_udBuffettCell(r.code))
         +'<td class="num">'+_udFmtDiv(r.div)+'</td>'
         +'<td class="num ud-hide-m'+(yld==='—'?'':' ud-yh')+'">'+yld+'</td>'
         +'<td class="num ud-hide-m">'+r.pay+'</td></tr>';
   });
   body.innerHTML='<div class="ud-scroll"><table class="ud-tbl"><thead><tr>'
-    +'<th>除息日</th><th>代號</th><th>名稱</th><th title="CANSLIM 七項評分（C 盈餘成長・A 年度ROE・N 近新高・S 供給緊縮・L 領漲・I 法人買超・M 大盤趨勢）；需等掃描完成">CANSLIM</th><th title="巴菲特六項護城河通過數（ROE/ROIC/CapEx/FCF/負債/毛利率）；ETF 不適用">巴菲特原則</th><th class="num">現金股利</th><th class="num ud-hide-m" title="本次配息 ÷ 目前股價，不是年化殖利率（月配/季配 ETF 會偏低）">本次殖利率</th><th class="num ud-hide-m">發放日</th>'
+    +'<th>除息日</th><th>代號</th><th>名稱</th><th title="CANSLIM 七項評分（C 盈餘成長・A 年度ROE・N 近新高・S 供給緊縮・L 領漲・I 法人買超・M 大盤趨勢）；需等掃描完成。ETF 沒有 EPS/ROE，改顯示「ETF 體質」5 項（趨勢、回撤、價格報酬、流動性、波動），橫跨本欄與巴菲特欄">CANSLIM</th><th title="巴菲特六項護城河通過數（ROE/ROIC/CapEx/FCF/負債/毛利率）；ETF 不適用">巴菲特原則</th><th class="num">現金股利</th><th class="num ud-hide-m" title="本次配息 ÷ 目前股價，不是年化殖利率（月配/季配 ETF 會偏低）">本次殖利率</th><th class="num ud-hide-m">發放日</th>'
     +'</tr></thead><tbody>'+html+'</tbody></table></div>';
 }
 
