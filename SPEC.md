@@ -89,6 +89,12 @@ GitHub Actions（自動排程）
 - 近期除息日曆含 CANSLIM 評分欄（`_udCanslimCell`）；舊的「近期除息提醒橫幅」已移除，日曆保留
 - 掃描 Yahoo 備援：`fetchYahoo(sym,{scan:true})` 有斷路器（連續失敗 6 次整輪停用）與單檔 12 秒預算，避免 proxy 全死時掃描卡數小時
 
+### 6.6 今日買點的巴菲特邏輯
+- 「今日買點」表新增「巴菲特」欄（護城河 n/6 色點＋合格/偏貴/護城河弱＋現價 vs 合理價），可點標題排序；標題旁可勾「只看巴菲特合格」（護城河≥4/6 且現價不高於合理價）
+- 已分析（buffett_daily.json）且年度 EPS≤0 或 ROE<0 的股票一律從今日買點排除（顯示「🚫 虧損/ROE負」）；查不到財報者視為未分析，不算虧損
+- 原因：前端基本面只有「營益率＋單月營收年增」兩項（TWSE 無 ROE/毛利率/EPS），單月營收暴增會灌高分（例：中鴻營收年增+59%、營益率≈0 → 63 分，實際 ROE −2%、EPS −0.19）
+- `scan_vcp.py --buffett` 改用「基本面篩選前」VCP≥75 前 120 檔＋近期除息個股，涵蓋所有今日買點候選（VCP≥80）
+
 ### 7. 巴菲特護城河 + 十年收益率 `scripts/buffett_yoc.py`
 - **介面**：`BuffettValuationModule(risk_free, discount_rate, growth).analyze(sym, price, ticker)`；函式版 `analyze_buffett_yield_on_cost()`；批次 `run_on_vcp_results()`
 - **資料**：yfinance 年度財報（income_stmt/balance_sheet/cashflow + info）；買入價沿用 `vcp_daily.json` 的 `vcp.price`，可傳入現成 Ticker 物件共用快取

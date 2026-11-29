@@ -326,7 +326,7 @@ def print_report(r, name=''):
               f"內在價值 {e['intrinsicValue']:.1f}  安全邊際 {_fmt_pct(e['marginOfSafety'])}")
 
 
-def run_on_items(items, module, workers=4):
+def run_on_items(items, module, workers=6):
     """items: [(sym, name, price)]；yfinance 請求以執行緒並行。回傳 list[dict]。"""
     results = []
     with ThreadPoolExecutor(max_workers=workers) as ex:

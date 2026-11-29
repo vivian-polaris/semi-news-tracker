@@ -573,12 +573,6 @@ footer a:hover{text-decoration:underline}
     <span id="btcPrice" style="font-size:.85rem;font-weight:700;color:var(--text)">—</span>
     <span id="btcChange" style="font-size:.75rem;font-weight:700">—</span>
   </div>
-  <div style="width:1px;height:24px;background:var(--border)"></div>
-  <!-- Monitor Mode -->
-  <div style="display:flex;align-items:center;gap:8px">
-    <button id="monitorBtn" onclick="toggleMonitor()" style="padding:4px 12px;border-radius:8px;border:1.5px solid var(--border);background:var(--tag);color:var(--text);font-size:.72rem;cursor:pointer;font-weight:700">📡 監控模式 OFF</button>
-    <span id="monitorCountdown" style="font-size:.68rem;color:var(--text2)"></span>
-  </div>
 </div>
 
 <!-- ── 本週大盤展望 ── -->
@@ -765,6 +759,7 @@ footer a:hover{text-decoration:underline}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
         <div style="font-size:.78rem;font-weight:800;color:#34d399;letter-spacing:.05em">
           ✅ 今日買點 <span id="buyPtCount" style="font-size:.65rem;font-weight:400;color:var(--text2)"></span>
+          <label style="margin-left:8px;font-size:.62rem;font-weight:500;color:var(--text2);white-space:nowrap;cursor:pointer" title="護城河 ≥4/6 且現價不高於合理價（合理價用下方巴菲特卡片的要求報酬與退場本益比）；未分析的股票不顯示"><input type="checkbox" id="buyBuffettOnly" onchange="renderTable()"> 只看巴菲特合格</label>
         </div>
         <div style="font-size:.58rem;color:var(--text2)">隔日沖・今日收盤買・明日開盤賣・持有 <strong style="color:#34d399">1 天</strong></div>
       </div>
@@ -1332,10 +1327,6 @@ function updateKeyStatus(){
   const banner=document.getElementById('noKeyBanner');
   if(banner) banner.style.display=g?'none':'block';
 }
-function saveGroq(){
-  const v=document.getElementById('groqInput').value.trim();
-  if(v){localStorage.setItem('groq_key',v);updateKeyStatus();}
-}
 function autoSaveGroq(v){
   v=v.trim();
   if(v.length>10){localStorage.setItem('groq_key',v);updateKeyStatus();}
@@ -1682,17 +1673,6 @@ function loadKeysFromHash(){
 let twseFundMap={}; // code -> {pe, pb, divYield} from TWSE/TPEX BWIBBU bulk
 
 // ─── AI Calls ─────────────────────────────────────────────────────────────
-function stripMd(s){
-  return s
-    .replace(/```[\s\S]*?```/g,'')       // 去掉 code block
-    .replace(/`([^`]+)`/g,'$1')          // inline code → 純文字
-    .replace(/\*\*([^*]+)\*\*/g,'$1')    // **bold** → 純文字
-    .replace(/\*([^*]+)\*/g,'$1')        // *italic* → 純文字
-    .replace(/^#+\s*/gm,'')              // ## 標題 → 無符號
-    .replace(/^>\s*/gm,'')              // blockquote
-    .replace(/\n{3,}/g,'\n\n')           // 多餘空行
-    .trim();
-}
 function fetchTimed(url, opts, ms=25000){
   const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms);
   return fetch(url,{...opts,signal:c.signal}).finally(()=>clearTimeout(t));
@@ -1854,51 +1834,6 @@ function getSrcAbbrFromUrl(url){
 }
 
 // ── AI 新聞文字 → 每條帶原文連結的 HTML ────────────────────────────────────
-function renderNewsWithLinks(aiText, srcItems){
-  // 建立 source縮寫 → items 對應表
-  const srcMap={};
-  (srcItems||[]).forEach(item=>{
-    if(!item.link)return;
-    const s=getSrcAbbrFromUrl(item.link);
-    if(s){if(!srcMap[s])srcMap[s]=[];srcMap[s].push(item);}
-  });
-  // 解析編號段落
-  const paras=[];
-  let cur='';
-  aiText.split('\n').forEach(line=>{
-    if(/^\d+[\.、．]/.test(line.trim())){if(cur.trim())paras.push(cur.trim());cur=line;}
-    else{cur+='\n'+line;}
-  });
-  if(cur.trim())paras.push(cur.trim());
-  if(!paras.length)return`<div style="white-space:pre-wrap">${escH(aiText)}</div>`;
-  const usedLinks=new Set();
-  function findLink(lineText){
-    // 從【SOURCE·...】抓來源縮寫
-    const m=lineText.match(/【([^·・】\s]+)/);
-    const hint=m?.[1]?.trim();
-    if(hint&&srcMap[hint]){
-      for(const item of srcMap[hint]){
-        if(item.link&&!usedLinks.has(item.link)){usedLinks.add(item.link);return item.link;}
-      }
-    }
-    // 備援：關鍵詞比對標題
-    const words=lineText.replace(/[【】·→・━]/g,' ').split(/\s+/).filter(w=>w.length>2).slice(0,6);
-    let best=null,bestScore=0;
-    (srcItems||[]).forEach(item=>{
-      if(!item.link||usedLinks.has(item.link))return;
-      const score=words.filter(w=>item.title.toLowerCase().includes(w.toLowerCase())).length;
-      if(score>bestScore){bestScore=score;best=item;}
-    });
-    if(best&&bestScore>=2){usedLinks.add(best.link);return best.link;}
-    return null;
-  }
-  return paras.map(p=>{
-    const link=findLink(p);
-    return link
-      ?`<a class="news-item-link" href="${safeUrl(link)}" target="_blank" rel="noopener">${escH(p)}</a>`
-      :`<div class="news-item-plain">${escH(p)}</div>`;
-  }).join('');
-}
 
 // ── 地緣政治事件 ────────────────────────────────────────────────────────────
 function setGeoStatus(status){
@@ -3228,6 +3163,8 @@ async function fetchYahoo(sym,opts){
     }
     return arr;
   }
+  // 新上市 ETF：本地已有資料但 <55 日，Yahoo 歷史一樣短，網路備援沒意義（且會燒掉備援額度）
+  if(scanMode&&pre?.c?.length>0&&/^00/.test(code)) return null;
   const parseYahooJson=(json)=>{
     const r=json?.chart?.result?.[0];if(!r?.timestamp)return null;
     const q=r.indicators?.quote?.[0]??{};
@@ -3584,7 +3521,7 @@ async function startScan(){
   if(scanCancelled){scanning=false;btn.disabled=false;btn.textContent='✨ 開始掃描 VCP';cancelBtn.style.display='none';return;}
 
   const total=stocks.length;
-  let done=0, failed=0, vcpFound=0;
+  let done=0, failed=0, vcpFound=0, tooNewN=0;
   document.getElementById('scanSrcLabel').textContent=`${total} 支 · Yahoo Finance`;
 
   // Rebuild sector filter pills
@@ -3616,14 +3553,16 @@ async function startScan(){
       const sym=`${s.code}.${s.ex}`;
       const data=await Promise.race([fetchYahoo(sym,{scan:true}),delay(20000).then(()=>null)]).catch(()=>null);
       const vcp=data?calcVCP(data):null;
-      if(!data)failed++;
+      const _loc=stockPriceMap[s.code]?.c?.length||0;
+      const tooNew=!data&&_loc>0&&_loc<55;   // 本地有資料但不足 55 日 → 新上市，非網路問題
+      if(!data){ if(tooNew)tooNewN++; else failed++; }
       if(vcp&&vcp.score>=40) vcpFound++;
       // 用 Yahoo 回傳的中文名補全（全掃模式股票清單可能只有代號）
       if(data?._yahooName&&/[一-鿿]/.test(data._yahooName)&&(s.name===s.code||!s.name||s.name.length<2)){
         s.name=data._yahooName;
       }
       const fund=quickFund(sym);  // 即時，讀本地 twseDailyMap
-      allResults.push({...s,sym,vcp,fund,noData:!data,closes:data?data.slice(0,60).map(d=>d.close):null});
+      allResults.push({...s,sym,vcp,fund,noData:!data,tooNew,localDays:_loc,closes:data?data.slice(0,60).map(d=>d.close):null});
       done++;
     }));
     // Update progress
@@ -3632,7 +3571,7 @@ async function startScan(){
     const elapsed=(Date.now()-startTime)/1000;
     const eta=done>0?Math.round((total-done)*(elapsed/done)):0;
     const etaStr=eta>60?`${Math.round(eta/60)}分${eta%60}秒`:eta>0?`${eta}秒`:'';
-    pT.textContent=`${done}/${total}（${pct}%）· VCP候選：${vcpFound}支 · 無數據：${failed}支${etaStr?' · 剩餘約'+etaStr:''}`;
+    pT.textContent=`${done}/${total}（${pct}%）· VCP候選：${vcpFound}支 · 新上市資料不足：${tooNewN}支 · 取得失敗：${failed}支${etaStr?' · 剩餘約'+etaStr:''}`;
 
     // Live table update every batch
     if(done%BATCH===0||i+BATCH>=total) renderTable();
@@ -3668,8 +3607,8 @@ async function startScan(){
   }
   pT.textContent=scanCancelled
     ?`⏹ 已停止 · 已掃 ${done}/${total} 支，VCP候選 ${vcpFound} 支`
-    :`✅ 完成！共 ${done-failed} 支成功，VCP候選 ${vcpFound} 支，無數據 ${failed} 支`;
-  if(!scanCancelled&&failed>total*0.5){err.style.display='';err.textContent=`⚠️ 超過半數無法取得數據（${failed}/${total}），可能是 CORS 限制或網路問題。建議掛 VPN 或改用 TradingView/FinLab。`;}
+    :`✅ 完成！共 ${done-failed-tooNewN} 支成功，VCP候選 ${vcpFound} 支，新上市資料不足 ${tooNewN} 支（未滿 55 個交易日，無法計算 VCP）${failed?`，取得失敗 ${failed} 支`:''}`;
+  if(!scanCancelled&&failed>total*0.5){err.style.display='';err.textContent=`⚠️ 超過半數取得失敗（${failed}/${total}），可能是網路或 CORS 限制，請稍後重試。`;}
   // 盤中/盤後：掃描完成後補抓即時/收盤現價，解決 prefetchLivePrices race condition
   if(!scanCancelled&&(isTradingHours()||isPostMarket())){
     pT.textContent=isTradingHours()?'⚡ 盤中：補抓即時現價...':'⚡ 盤後：補抓今日收盤價...';
@@ -4015,11 +3954,6 @@ function calcCANSLIM(vcp, fund, chips){
   const known=Object.values(letters).filter(v=>v!==null).length;
   return{...letters,total,known};
 }
-function csLetterHTML(key,val){
-  const cls=val===true?'cs-y':val===false?'cs-n':'cs-u';
-  const sym=val===true?'✓':val===false?'✗':'?';
-  return`<span class="cs-l ${cls}" title="${csDesc(key)}">${key}${sym}</span>`;
-}
 const CS_DESC={
   C:'Current EPS成長 ≥25%',A:'Annual ROE ≥15%（持續獲利）',
   N:'Near high：距52週高點 <15%',S:'Supply tight：縮量整理(2次+)',
@@ -4027,48 +3961,6 @@ const CS_DESC={
   M:'Market uptrend：Stage 2'
 };
 function csDesc(k){return CS_DESC[k]||k;}
-function canslimBadge(vcp,fund,chips){
-  const cs=calcCANSLIM(vcp,fund,chips);
-  const _ceg=typeof fund?.earningsGrowth==='number'&&!isNaN(fund.earningsGrowth)?fund.earningsGrowth:null;
-  const na='<span style="color:#6b7280">無資料</span>';
-  const rows=[
-    {k:'C',v:cs.C,
-     lbl:_ceg!=null?'EPS成長':'營收YoY',
-     data:_ceg!=null?fmtPct2(_ceg):
-          fund?.revenueGrowth!=null?fmtPct2(fund.revenueGrowth)+' <span style="font-size:.55rem;color:var(--text2)">(月營收)</span>':na,
-     crit:'需≥25%'},
-    {k:'A',v:cs.A,lbl:'ROE',
-     data:fund?.roe!=null?fmtROE(fund.roe):(fund?.operatingMargin!=null?`營益${fmtPct2(fund.operatingMargin)}`:na),
-     crit:'需≥15%'},
-    {k:'N',v:cs.N,lbl:'距高點',
-     data:vcp?`<span class="sig ${vcp.pctH<5?'sig-g':vcp.pctH<15?'sig-o':'sig-r'}">-${vcp.pctH}%</span>`:na,
-     crit:'需<15%'},
-    {k:'S',v:cs.S,lbl:'縮量整理',
-     data:vcp?(vcp.vRat!=null?`量比 <span class="sig ${vcp.vRat<0.7?'sig-g':vcp.vRat<0.85?'sig-o':'sig-r'}">${vcp.vRat}</span>`:'—')+(vcp.contractions>0?` · <span class="sig sig-g">${vcp.contractions}段收縮</span>`:''):na,
-     crit:'量比<0.85+收縮'},
-    {k:'L',v:cs.L,lbl:'VCP分數',
-     data:vcp?`<span class="sig ${vcp.score>=80?'sig-g':vcp.score>=70?'sig-o':'sig-r'}">${vcp.score}分</span>`:na,
-     crit:'需≥70'},
-    {k:'I',v:cs.I,lbl:'法人',
-     data:chips?`外${fmtChipN(chips.foreignNet)} 投${fmtChipN(chips.trustNet)}`:na,
-     crit:'外資/投信買超'},
-    {k:'M',v:cs.M,lbl:'趨勢',
-     data:vcp?`<span class="sig ${vcp.stage2?'sig-g':'sig-r'}">${vcp.stage2?'Stage2':'非Stage2'}</span>`:na,
-     crit:'Stage2上升'},
-  ];
-  const detail=rows.map(r=>{
-    const cls=r.v===true?'cs-y':r.v===false?'cs-n':'cs-u';
-    const sym=r.v===true?'✓':r.v===false?'✗':'?';
-    return`<div style="display:flex;align-items:center;gap:5px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.05)">
-      <span class="cs-l ${cls}" style="flex-shrink:0">${r.k}${sym}</span>
-      <span style="color:var(--text2);font-size:.58rem;min-width:44px;flex-shrink:0">${r.lbl}</span>
-      <span style="font-size:.65rem;flex:1">${r.data}</span>
-      <span style="color:#4b5563;font-size:.55rem;flex-shrink:0">${r.crit}</span>
-    </div>`;
-  }).join('');
-  const cls=cs.total>=5?'sA':cs.total>=3?'sB':'sC';
-  return scoreBadge(`${cs.total}/7`,cls,detail);
-}
 function csCell(val, line1, line2){
   const c=val===true?'#34d399':val===false?'#f87171':'#6b7280';
   const sym=val===true?'✓':val===false?'✗':'—';
@@ -4135,7 +4027,6 @@ function chipsLabel(chips){
   else{label='投信↑';cls='sB';}
   return{label,cls,f,tr};
 }
-function scoreClass(s){if(s==null)return'sN';return s>=65?'sA':s>=40?'sB':'sC';}
 function scoreBadge(label, cls, detailHTML){
   if(!label) return `<span style="color:#d1d5db;font-size:.65rem">—</span>`;
   return `<div>
@@ -4211,7 +4102,7 @@ function renderTable(){
         <td class="tc"><a href="${tv}" target="_blank">${r.code}</a></td>
         <td class="tn">${r.name}</td>
         <td><span class="ex-label" style="font-size:.6rem;color:var(--text2);display:block;margin-bottom:2px">${r.ex==='TWO'?'上櫃':'上市'}</span>${r.sector?`<span class="tsec">${r.sector}</span>`:''}</td>
-        <td colspan="18" style="color:#9ca3af;font-size:.75rem">⚠️ 無法取得數據（可能需要 VPN）</td>
+        <td colspan="18" style="color:#9ca3af;font-size:.75rem">${r.tooNew?`🆕 上市僅 ${r.localDays} 個交易日，資料不足（VCP 至少需 55 日）`:'⚠️ 暫時取不到股價資料，請稍後重新掃描'}</td>
       </tr>`;
     }
     const g=grade(v.score),s=sc(v.score);
@@ -4454,6 +4345,9 @@ function renderTable(){
       if(cs.total<3)return false;
       const fs=calcFundScore(r.fund||{});
       if(fs!==null&&fs<60)return false;
+      // 前端基本面只有「營益率＋單月營收年增」兩項（無 ROE/毛利率/EPS），容易被單月營收暴增灌高分；
+      // 若 Yahoo 年度財報（buffett_daily.json）已顯示虧損或 ROE 為負，直接排除
+      {const _bi=_bfInfo(r.code,v.price);if(_bi&&_bi.loss)return false;}
       return isQualified(r);
     });
     const buySort=(a,b)=>{
@@ -4464,12 +4358,14 @@ function renderTable(){
       else if(buySortKey==='fund'){av=calcFundGrade(a.fund||{})?.score??0;bv=calcFundGrade(b.fund||{})?.score??0;}
       else if(buySortKey==='margin'){av=marginMap[a.code]?.change??0;bv=marginMap[b.code]?.change??0;}
       else if(buySortKey==='sector'){return buySortAsc?a.sector.localeCompare(b.sector):b.sector.localeCompare(a.sector);}
+      else if(buySortKey==='buffett'){av=_bfScore(a);bv=_bfScore(b);}
       else{av=buyStability(a);bv=buyStability(b);}
       return buySortAsc?av-bv:bv-av;
     };
-    const buyList=buyListRaw.sort(buySort).slice(0,15);
+    const _bfOnly=!!document.getElementById('buyBuffettOnly')?.checked;
+    const buyList=(_bfOnly?buyListRaw.filter(r=>{const i=_bfInfo(r.code,r.vcp.price);return i&&i.ok;}):buyListRaw).sort(buySort).slice(0,15);
 
-    if(!buyList.length){wrap.style.display='none';return;}
+    if(!buyList.length&&!_bfOnly){wrap.style.display='none';return;}
     wrap.style.display='block';
 
     const tStyle='width:100%;border-collapse:collapse;font-size:.72rem';
@@ -4489,6 +4385,7 @@ function renderTable(){
             <th style="${td}text-align:center;color:var(--text2)">籌碼</th>
             ${_thS('margin','融資','setBuySort',buySortKey,buySortAsc,'center')}
             ${_thS('canslim','CANSLIM','setBuySort',buySortKey,buySortAsc,'center')}
+            ${_thS('buffett','巴菲特','setBuySort',buySortKey,buySortAsc,'center')}
             ${_thS('stability','買訊','setBuySort',buySortKey,buySortAsc,'center')}
           </tr></thead>
           <tbody>${buyList.map(r=>{
@@ -4504,13 +4401,14 @@ function renderTable(){
               <td style="${td}text-align:center">${_chipC(r.code)}</td>
               <td style="${td}text-align:center">${_mgC(r.code)}</td>
               <td style="${td}text-align:center">${_csC(v,r.fund,r.code)}</td>
+              <td style="${td}text-align:center">${_bfBuyCell(r)}</td>
               <td style="${td}text-align:center;font-size:.62rem;font-weight:700;color:${v.closeRatio>=0.75?'#34d399':v.closeRatio>=0.6?'#fbbf24':'#9ca3af'}">${v.closeRatio>=0.85?'✅強收':v.closeRatio>=0.75?'✅好收':v.closeRatio>=0.6?'⏳中收':'—'}</td>
             </tr>`;
           }).join('')}</tbody>
         </table></div>
         <div style="margin-top:6px;font-size:.6rem;color:var(--text2)">隔日沖：今日收盤買入・明日開盤即賣出，虧損不加碼</div>`;
       }else{
-        buyBody.innerHTML='<div style="color:var(--text2);font-size:.68rem;padding:8px 0">目前無符合買點的股票</div>';
+        buyBody.innerHTML='<div style="color:var(--text2);font-size:.68rem;padding:8px 0">'+(_bfOnly?'目前沒有「巴菲特合格」的買點股票（取消勾選可看全部 '+buyListRaw.length+' 檔；未分析的股票不會顯示）':'目前無符合買點的股票')+'</div>';
       }
       if(buyCount)buyCount.textContent=buyList.length?`（${buyList.length} 支）`:'';
     }
@@ -4959,12 +4857,12 @@ async function lookupStock() {
   let stockInfo = null;
   let vcpData = null;
 
-  const foundInResults = allResults.find(r =>
-    r.code === raw ||
-    r.name === raw ||
-    r.name.replace(/\s/g,'').includes(raw) ||
-    (raw.length >= 2 && r.name.includes(raw))
-  );
+  const _q = raw.replace(/\s/g,'');
+  const foundInResults =
+    allResults.find(r => r.code === raw) ||
+    allResults.find(r => r.name === raw || r.name.replace(/\s/g,'') === _q) ||
+    (raw.length >= 2 && allResults.find(r => r.name.startsWith(raw))) ||
+    allResults.find(r => r.name.replace(/\s/g,'').includes(raw) || (raw.length >= 2 && r.name.includes(raw)));
 
   if (foundInResults) {
     stockInfo = foundInResults;
@@ -5004,6 +4902,13 @@ async function lookupStock() {
       return;
     }
     stockInfo = inStocks || { code, name: raw, sector: '', ex: 'TW' };
+    {
+      const _loc = stockPriceMap[code]?.c?.length || 0;
+      if (_loc > 0 && _loc < 55) {
+        res.innerHTML = `<span style="color:#f59e0b">🆕 ${code} ${stockInfo.name || ''} 上市僅 ${_loc} 個交易日，資料不足（VCP 至少需 55 日），暫時無法分析。</span>`;
+        return;
+      }
+    }
     let data = await fetchYahoo(`${code}.TW`);
     if (!data || data.length < 55) {
       data = await fetchYahoo(`${code}.TWO`);
@@ -5424,8 +5329,8 @@ return{phase:'mid',emoji:'🟡',label:'坡段中段',color:'#fbbf24',bg:'rgba(20
         ｜ 收盤位 <strong style="color:${vcpData.closeRatio>=0.75?'#34d399':vcpData.closeRatio>=0.4?'#fbbf24':'#f87171'}">${vcpData.closeRatio!=null?(vcpData.closeRatio*100).toFixed(0)+'%':'—'}</strong>
         ${lkMg?.change!=null?`｜ 融資 <strong style="color:${lkMg.change<0?'#34d399':lkMg.change>0?'#f87171':'var(--text)'}">${lkMg.change>0?'+':''}${lkMg.change}${lkMg.change<0?' ✅散戶離場':lkMg.change>0?' ⚠散戶追高':''}</strong>`:''}
         ${vcpData.pp!=null?`｜ R1 <strong>${vcpData.ppR1}</strong> PP <strong>${vcpData.pp}</strong> S1 <strong>${vcpData.ppS1}</strong>`:''}
-        ${lkF!==null?`｜ 外資 <strong style="color:${lkF>0?'#34d399':'#f87171'}">${lkF>0?'+':''}${lkF}千股</strong>`:''}
-        ${lkT!==null?`｜ 投信 <strong style="color:${lkT>0?'#34d399':'#f87171'}">${lkT>0?'+':''}${lkT}千股</strong>`:''}
+        ${lkF!==null?`｜ 外資 <strong style="color:${lkF>0?'#34d399':'#f87171'}">${lkF>0?'+':''}${Math.round(lkF/1000).toLocaleString('en-US')}張</strong>`:''}
+        ${lkT!==null?`｜ 投信 <strong style="color:${lkT>0?'#34d399':'#f87171'}">${lkT>0?'+':''}${Math.round(lkT/1000).toLocaleString('en-US')}張</strong>`:''}
       </div>
     </div>
 
@@ -5438,15 +5343,15 @@ return{phase:'mid',emoji:'🟡',label:'坡段中段',color:'#fbbf24',bg:'rgba(20
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px">
         <div style="text-align:center">
           <div style="font-size:.58rem;color:var(--text2)">外資</div>
-          <div style="font-size:.85rem;font-weight:700;color:${lkF !== null ? (lkF > 0 ? '#34d399' : lkF < 0 ? '#f87171' : 'var(--text)') : 'var(--text2)'}">${lkF !== null ? (lkF > 0 ? '+' : '') + lkF + '千股' : '—'}</div>
+          <div style="font-size:.85rem;font-weight:700;color:${lkF !== null ? (lkF > 0 ? '#34d399' : lkF < 0 ? '#f87171' : 'var(--text)') : 'var(--text2)'}">${lkF !== null ? (lkF > 0 ? '+' : '') + Math.round(lkF/1000).toLocaleString('en-US') + '張' : '—'}</div>
         </div>
         <div style="text-align:center">
           <div style="font-size:.58rem;color:var(--text2)">投信</div>
-          <div style="font-size:.85rem;font-weight:700;color:${lkT !== null ? (lkT > 0 ? '#34d399' : lkT < 0 ? '#f87171' : 'var(--text)') : 'var(--text2)'}">${lkT !== null ? (lkT > 0 ? '+' : '') + lkT + '千股' : '—'}</div>
+          <div style="font-size:.85rem;font-weight:700;color:${lkT !== null ? (lkT > 0 ? '#34d399' : lkT < 0 ? '#f87171' : 'var(--text)') : 'var(--text2)'}">${lkT !== null ? (lkT > 0 ? '+' : '') + Math.round(lkT/1000).toLocaleString('en-US') + '張' : '—'}</div>
         </div>
         <div style="text-align:center">
           <div style="font-size:.58rem;color:var(--text2)">自營</div>
-          <div style="font-size:.85rem;font-weight:700;color:${lkD !== null ? (lkD > 0 ? '#34d399' : lkD < 0 ? '#f87171' : 'var(--text)') : 'var(--text2)'}">${lkD !== null ? (lkD > 0 ? '+' : '') + lkD + '千股' : '—'}</div>
+          <div style="font-size:.85rem;font-weight:700;color:${lkD !== null ? (lkD > 0 ? '#34d399' : lkD < 0 ? '#f87171' : 'var(--text)') : 'var(--text2)'}">${lkD !== null ? (lkD > 0 ? '+' : '') + Math.round(lkD/1000).toLocaleString('en-US') + '張' : '—'}</div>
         </div>
       </div>
       <div style="font-size:.6rem;color:var(--text2)">⚠️ 以上為昨日 T86 收盤後數據，今日籌碼約 17:30 更新，盤中僅供參考</div>
@@ -6284,64 +6189,6 @@ loadBorrowData(false).catch(()=>{});
   }
   window.sendAlert = sendAlert;
 
-  // ── 監控模式 ─────────────────────────────────────────────────────────
-  let monitorInterval=null, monitorCountdownInterval=null, monitorSecsLeft=300;
-  let prevDtCodes=[], prevVcpHighCodes=[];
-
-  function playBeep(){
-    try{
-      const ctx=new (window.AudioContext||window.webkitAudioContext)();
-      const osc=ctx.createOscillator();
-      const gain=ctx.createGain();
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.frequency.value=880; gain.gain.value=0.3;
-      osc.start(); osc.stop(ctx.currentTime+0.3);
-    }catch(e){}
-  }
-
-  function checkNewCandidates(){
-    // 坡段候選
-    const dtBody=document.getElementById('dtListBody');
-    if(dtBody){
-      const codes=[...dtBody.querySelectorAll('a[href*="tradingview"]')].map(a=>a.textContent.trim()).slice(0,5);
-      const newOnes=codes.filter(c=>!prevDtCodes.includes(c));
-      newOnes.forEach(c=>{
-        playBeep();
-        sendAlert('坡段新候選', c+' 進入前5名');
-      });
-      prevDtCodes=codes;
-    }
-  }
-
-  function updateCountdownDisplay(){
-    const el=document.getElementById('monitorCountdown');
-    if(el) el.textContent=monitorInterval?`下次更新：${monitorSecsLeft}s`:'';
-  }
-
-  function toggleMonitor(){
-    const btn=document.getElementById('monitorBtn');
-    if(monitorInterval){
-      clearInterval(monitorInterval); clearInterval(monitorCountdownInterval);
-      monitorInterval=null; monitorCountdownInterval=null;
-      if(btn){btn.textContent='📡 監控模式 OFF';btn.style.background='var(--tag)';btn.style.color='var(--text)';}
-      const el=document.getElementById('monitorCountdown'); if(el)el.textContent='';
-    } else {
-      monitorSecsLeft=300;
-      if(btn){btn.textContent='📡 監控模式 ON';btn.style.background='#34d399';btn.style.color='#000';}
-      monitorInterval=setInterval(()=>{
-        monitorSecsLeft=300;
-        const scanBtn=document.querySelector('button.scan-btn, button[onclick*="scanAll"]');
-        if(scanBtn)scanBtn.click();
-        setTimeout(checkNewCandidates, 8000);
-      }, 300*1000);
-      monitorCountdownInterval=setInterval(()=>{
-        monitorSecsLeft=Math.max(0,monitorSecsLeft-1);
-        updateCountdownDisplay();
-      },1000);
-      updateCountdownDisplay();
-    }
-  }
-  window.toggleMonitor = toggleMonitor;
 
 
 })();
@@ -6726,6 +6573,10 @@ async function buffettLookupHtml(code,livePrice){
   const note=t=>box(`<div style="font-size:.7rem;color:var(--text2)">${t}</div>`);
   if(!_buffettData)return note('尚無資料（buffett_daily.json 載入失敗）');
   const r=_buffettData.find(x=>x.sym.replace(/\.TWO?$/,'')===String(code));
+  if(r&&r.moat&&!r.yoc&&r.fundamentals&&r.fundamentals.eps!=null&&r.fundamentals.eps<=0){
+    const mm=r.moat, its=Object.keys(_bfLab).map(k=>{const c=mm.checks[k],v=mm.values[k];const col=c===true?'#34d399':(c===false?'#f87171':'#9ca3af');const vs=v==null?'無資料':(k==='roe'||k==='roic'||k==='gross_margin'?_bfPct(v):v.toFixed(2));return `<div style="font-size:.68rem"><span style="color:${col}">${c===true?'✔':c===false?'✘':'？'}</span> ${_bfEsc(_bfLab[k])} <span style="color:var(--text2)">（${vs}）</span></div>`;}).join('');
+    return box(`<div style="font-size:.78rem;margin-bottom:6px"><b>${mm.passed}/${mm.total}</b> 項通過　<span style="color:#f87171;font-weight:800">🚫 年度財報虧損（EPS≤0），無法估值，不建議買進</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 10px">${its}</div>`);
+  }
   if(!r||!r.moat||!r.yoc)return note('此股票不在分析清單內（目前分析 VCP 分數 ≥70 的前 40 檔＋近期除息個股；ETF 不適用'+(r&&r.error?'；'+_bfEsc(r.error):'')+'）');
   const hEl=document.getElementById('buffettHurdle'),pEl=document.getElementById('buffettPE');
   const h=Math.min(30,Math.max(1,parseFloat(hEl&&hEl.value)||10))/100, pe=(pEl&&pEl.value)||'15';
@@ -6817,6 +6668,39 @@ function renderTop3(){
       全部由規則計算，非 AI 判斷，僅供參考，非投資建議。${scanning_?'（掃描進行中，結果會隨資料更新）':''}</div>`;
 }
 setInterval(()=>{try{renderTop3();}catch(_){}},3000);
+// ── 今日買點用：巴菲特資訊（護城河通過數、現價 vs 合理價）──
+let _bfMap=null,_bfMapSrc=null;
+function _bfInfo(code,livePrice){
+  if(!_buffettData)return null;
+  if(_bfMapSrc!==_buffettData){_bfMap=new Map();_buffettData.forEach(b=>{if(b.moat)_bfMap.set(b.sym.replace(/\.TWO?$/,''),b);});_bfMapSrc=_buffettData;}
+  const b=_bfMap.get(String(code)); if(!b)return null;
+  const _roe=b.moat.values&&b.moat.values.roe;
+  // 虧損（EPS<=0，無法估值）或 ROE<0：基本面惡化，視為不合格（今日買點會直接排除）
+  const _eps=b.fundamentals&&b.fundamentals.eps;
+  const _isLoss=(_eps!=null&&_eps<=0)||(_roe!=null&&_roe<0);   // 資料缺漏（查不到財報）不算虧損
+  if(_isLoss) return {b,passed:b.moat.passed,total:b.moat.total,allPass:false,fair:null,disc:null,ok:false,loss:true};
+  if(!b.yoc) return null;   // 有護城河資料但無法估值（多為資料缺漏）→ 視為未分析
+  const hEl=document.getElementById('buffettHurdle'),pEl=document.getElementById('buffettPE');
+  const h=Math.min(30,Math.max(1,parseFloat(hEl&&hEl.value)||10))/100, pe=(pEl&&pEl.value)||'15';
+  const price=livePrice>0?livePrice:b.yoc.price;
+  const fair=_bfFair(b.yoc,pe,h), disc=fair?(fair-price)/fair:null;
+  const m=b.moat;
+  return {b,passed:m.passed,total:m.total,allPass:m.allPass,fair,disc,
+    ok:m.passed>=4&&disc!=null&&disc>=0};   // 合格＝護城河≥4/6 且現價不高於合理價
+}
+function _bfScore(r){const i=_bfInfo(r.code,r.vcp&&r.vcp.price);return i?i.passed*10+(i.disc!=null&&i.disc>=0?5:0):-1;}
+function _bfBuyCell(r){
+  const i=_bfInfo(r.code,r.vcp&&r.vcp.price);
+  if(!i)return '<span style="color:var(--text2);font-size:.6rem" title="不在巴菲特分析清單內（只分析 VCP 高分股與近期除息個股）">未分析</span>';
+  const m=i.b.moat;
+  if(i.loss)return '<div style="line-height:1.35;white-space:nowrap" title="年度財報顯示虧損（EPS≤0）或 ROE 為負，不適合買進"><b>'+i.passed+'/'+i.total+'</b><br><span style="color:#f87171;font-weight:800">🚫 虧損/ROE負</span></div>';
+  const dots=Object.keys(_bfLab).map(k=>{const c=m.checks[k];return '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:1px;background:'+(c===true?'#22c55e':c===false?'#ef4444':'#9ca3af')+'"></span>';}).join('');
+  const dTxt=i.disc==null?'—':(i.disc>=0?'低 '+(i.disc*100).toFixed(0)+'%':'高 '+(-i.disc*100).toFixed(0)+'%');
+  const dCol=i.disc==null?'var(--text2)':i.disc>=0.15?'#34d399':i.disc>=0?'var(--text)':'#f87171';
+  const tag=i.ok?'<span style="color:#34d399;font-weight:800">✔合格</span>':(i.disc!=null&&i.disc<0?'<span style="color:#f87171;font-weight:800">偏貴</span>':'<span style="color:#fbbf24;font-weight:800">護城河弱</span>');
+  const bad=Object.keys(_bfLab).filter(k=>m.checks[k]!==true).map(k=>_bfLab[k]).join('、');
+  return '<div style="line-height:1.35;white-space:nowrap" title="'+_bfEsc('護城河 '+i.passed+'/'+i.total+(bad?'；未過：'+bad:'')+'；合理價 '+(i.fair==null?'—':i.fair.toFixed(1)))+'">'+dots+' <b>'+i.passed+'/'+i.total+'</b><br>'+tag+' <span style="font-size:.6rem;color:'+dCol+'">'+dTxt+'</span></div>';
+}
 async function loadBuffett(){
   const cnt=document.getElementById('buffettCount');
   try{
@@ -6825,6 +6709,7 @@ async function loadBuffett(){
     _buffettData=await r.json();
     renderBuffett();
     if(typeof renderUpcomingDiv==='function'&&_udRawRecords) renderUpcomingDiv();
+    try{ if(typeof renderTable==='function'&&allResults.length) renderTable(); }catch(_){}
   }catch(e){
     if(cnt) cnt.textContent='尚無資料';
     const b=document.getElementById('buffettBody');
