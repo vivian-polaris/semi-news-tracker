@@ -321,6 +321,8 @@ def fetch_income():
                 prev = prev_income.get(code)
                 if not prev:
                     continue
+                if str(prev.get('year')) == str(cur.get('year')) and str(prev.get('quarter')) == str(cur.get('quarter')):
+                    continue   # API 忽略 year 參數時回傳的是同一季，不能當作去年同期（否則成長率全為假的 0.0）
                 # EPS 成長
                 p_eps, c_eps = prev.get('eps'), cur.get('eps')
                 if p_eps and c_eps and p_eps != 0:
@@ -337,6 +339,40 @@ def fetch_income():
             print(f'  prev year income ({prev_year}Q{cur_qtr}): {len(prev_income)}, YoY computed: {yoy_count}')
     else:
         print('  ⚠️ t187ap14_L failed or empty')
+
+    # t187ap14_L 已不含營業毛利 → 另抓損益表（t187ap06_*_ci）補 grossProfit；上櫃股也一併補進 income
+    def _gp_of(r):
+        return _int2(r.get('營業毛利（毛損）') or r.get('營業毛利(毛損)') or r.get('營業毛利（毛損）淨額') or r.get('營業毛利'))
+    gp_added = 0
+    pl = get('https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci')
+    for r in (pl if isinstance(pl, list) else []):
+        code = str(r.get('公司代號') or '').strip()
+        gp = _gp_of(r)
+        if code in income and gp is not None:
+            income[code]['grossProfit'] = gp
+            gp_added += 1
+    # 上櫃：基本資料 + 損益表
+    otc_rows = get('https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap14_O')
+    otc_added = 0
+    for r in (otc_rows if isinstance(otc_rows, list) else []):
+        code = str(r.get('SecuritiesCompanyCode') or '').strip()
+        if not re.match(r'^\d{4,6}$', code) or code in income:
+            continue
+        income[code] = {
+            'eps': _flt(r.get('基本每股盈餘') or r.get('基本每股盈餘(元)')),
+            'revenue': _int2(r.get('營業收入')), 'grossProfit': None,
+            'operatingIncome': _int2(r.get('營業利益')), 'netIncome': _int2(r.get('稅後淨利')),
+            'year': str(r.get('Year') or r.get('年度') or ''), 'quarter': str(r.get('季別') or r.get('Season') or ''),
+        }
+        otc_added += 1
+    pl_o = get('https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci')
+    for r in (pl_o if isinstance(pl_o, list) else []):
+        code = str(r.get('SecuritiesCompanyCode') or '').strip()
+        gp = _gp_of(r)
+        if code in income and gp is not None and income[code].get('grossProfit') is None:
+            income[code]['grossProfit'] = gp
+            gp_added += 1
+    print(f'  grossProfit filled: {gp_added}, OTC income added: {otc_added}')
 
     print(f'  Total income: {len(income)}')
     return income
