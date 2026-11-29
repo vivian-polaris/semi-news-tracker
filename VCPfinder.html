@@ -3588,6 +3588,7 @@ async function startScan(){
   btn.textContent='重新掃描';
   cancelBtn.style.display='none';
   try{ if(typeof renderUpcomingDiv==='function'&&_udRawRecords) renderUpcomingDiv(); }catch(_){}  // 除息日曆的 CANSLIM 評分
+  try{ autoRelaxIfEmpty(); }catch(_){}   // 預設條件 0 檔時自動放寬並告知
   // 第二階段：只補 Yahoo Finance（針對 twseDailyMap 裡沒有資料的股票）
   const fundCandidates=allResults.filter(r=>r.vcp&&r.vcp.score>=40&&!r.noData&&!r.fund);
   if(fundCandidates.length>0&&!scanCancelled){
@@ -4046,6 +4047,34 @@ function relaxFilter(k){
 }
 function relaxUntilResults(){
   for(const k of ['cs','chips','fund','score']){ if(getFiltered().length>0)break; relaxFilter(k); }
+}
+// 掃描完成後若預設條件下 0 檔：自動逐步放寬到有結果，並明確告知＋可還原
+let _relaxBefore=null;
+function restoreStrictFilters(){
+  const b=_relaxBefore; if(!b)return;
+  setCANSLIM(b.cs,document.getElementById('csMin'+b.cs)||document.getElementById('csMin0'));
+  const fmap={0:'fundMinAll','-1':'fundMinHas',70:'fundMin70',80:'fundMin80',90:'fundMin90'};
+  setFundMin(b.fund,document.getElementById(fmap[b.fund])||document.getElementById('fundMinAll'));
+  if(b.chips&&!hideDoubleShort) toggleHideDoubleShort(document.getElementById('hideDoubleShortPill'));
+  const el=[...document.querySelectorAll('#scoreRow .pill')].find(p=>(p.getAttribute('onclick')||'').includes('setScore('+b.score+','));
+  if(el) setScore(b.score,el);
+  const note=document.getElementById('scanCacheNote'); if(note) note.style.display='none';
+  _relaxBefore=null;
+}
+function autoRelaxIfEmpty(){
+  if(scanCancelled||getFiltered().length>0)return;
+  const before={cs:canslimMin,fund:fundMin,chips:hideDoubleShort,score:scoreMin};
+  // 自動放寬不動「基本面」條件（避免把基本面差的股票放進來）；基本面要放寬請自行在篩選條件調整
+  const steps=[['cs',canslimMin>0,'CANSLIM 全部'],['chips',hideDoubleShort,'取消排除雙賣'],['score',scoreMin>60,'VCP ≥ 60']];
+  const done=[];
+  for(const st of steps){ if(getFiltered().length>=5)break; if(st[1]){ relaxFilter(st[0]); done.push(st[2]); } }   // 放寬到至少 5 檔（或條件放完）
+  if(!done.length||getFiltered().length===0){ _relaxBefore=before; restoreStrictFilters(); return; }   // 放寬仍無結果 → 還原，維持原條件
+  _relaxBefore=before;
+  const note=document.getElementById('scanCacheNote');
+  if(note){
+    note.style.display='block';
+    note.innerHTML='⚠️ 預設篩選（VCP≥'+before.score+'、基本面≥'+(before.fund||'全部')+'、CANSLIM≥'+before.cs+(before.chips?'、排除雙賣':'')+'）下沒有符合的股票，已自動放寬：<b>'+done.join('、')+'</b>（現在顯示 '+getFiltered().length+' 檔）。 <span style="color:var(--purple);cursor:pointer" onclick="restoreStrictFilters()">還原預設條件</span>';
+  }
 }
 function _emptyHint(){
   const base='沒有符合篩選條件的股票 🌸';
