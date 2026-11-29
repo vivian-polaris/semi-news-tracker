@@ -3588,6 +3588,7 @@ async function startScan(){
   btn.textContent='重新掃描';
   cancelBtn.style.display='none';
   try{ if(typeof renderUpcomingDiv==='function'&&_udRawRecords) renderUpcomingDiv(); }catch(_){}  // 除息日曆的 CANSLIM 評分
+  try{ renderMarketRegime(); }catch(_){}
   try{ autoRelaxIfEmpty(); }catch(_){}   // 預設條件 0 檔時自動放寬並告知
   // 第二階段：只補 Yahoo Finance（針對 twseDailyMap 裡沒有資料的股票）
   const fundCandidates=allResults.filter(r=>r.vcp&&r.vcp.score>=40&&!r.noData&&!r.fund);
@@ -4060,6 +4061,29 @@ function restoreStrictFilters(){
   if(el) setScore(b.score,el);
   const note=document.getElementById('scanCacheNote'); if(note) note.style.display='none';
   _relaxBefore=null;
+}
+// 大盤環境（市場廣度）：VCP 只看個股技術面，不管大盤。VCP 原作者（Minervini）的前提是大盤多頭；
+// 空頭時「強 VCP」多半是突破後失敗。這裡用掃描結果算站上 MA50／MA200 的股票比例並明確提示。
+function renderMarketRegime(){
+  try{
+    const vs=(typeof allResults!=='undefined'?allResults:[]).map(r=>r.vcp).filter(Boolean);
+    let box=document.getElementById('marketRegimeBox');
+    if(vs.length<200){ if(box)box.style.display='none'; return; }
+    const a50=vs.filter(v=>v.abM50).length/vs.length*100;
+    const a200=vs.filter(v=>v.abM200).length/vs.length*100;
+    if(!box){
+      box=document.createElement('div'); box.id='marketRegimeBox';
+      const anchor=document.getElementById('scanCacheNote');
+      if(anchor&&anchor.parentNode) anchor.parentNode.insertBefore(box,anchor); else return;
+    }
+    const weak=a200<30||a50<30, mid=!weak&&(a200<50||a50<50);
+    if(!weak&&!mid){ box.style.display='none'; return; }
+    box.style.cssText='display:block;margin:8px 0;padding:8px 12px;border-radius:8px;font-size:.74rem;line-height:1.55;border:1px solid '+(weak?'#ef4444':'#f59e0b')+';background:'+(weak?'rgba(239,68,68,.12)':'rgba(245,158,11,.12)')+';color:var(--text)';
+    box.innerHTML=(weak?'🛑 <b>大盤環境偏空：建議觀望或大幅降低部位</b>':'⚠️ <b>大盤環境偏弱：只做最強標的、部位減半</b>')
+      +'<br>目前只有 <b>'+a50.toFixed(0)+'%</b> 的股票站上 MA50、<b>'+a200.toFixed(0)+'%</b> 站上 MA200（共 '+vs.length+' 檔）。'
+      +'VCP 只看個股技術面、不看大盤；空頭時「強 VCP」突破後很容易失敗（我在近期資料回測：VCP 高分股 20 日平均仍為負報酬，只是跌得比全體少）。'
+      +'請務必搭配基本面（本表基本面≥80）與停損（進場價 −5%）。';
+  }catch(_){}
 }
 function autoRelaxIfEmpty(){
   if(scanCancelled||getFiltered().length>0)return;
