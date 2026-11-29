@@ -3204,8 +3204,8 @@ async function prefetchLivePrices(stocks){
 
 // 掃描時的 Yahoo 備援斷路器：本地資料不足 55 天的股票（新上市/新 ETF）才會走備援；
 // 若 proxy 全死（403/CORS），連續失敗達門檻就整輪停用，避免每檔卡 3 網址×6 proxy×10 秒（曾造成掃描數小時無結果）
-let _yfFailStreak=0;
-const YF_BREAKER=6;
+let _yfFailStreak=0, _yfNetCount=0;
+const YF_BREAKER=6, YF_NET_CAP=30;   // 每輪掃描最多 30 次網路備援（proxy 偶爾成功會讓連續失敗歸零，仍需總量上限）
 async function fetchYahoo(sym,opts){
   const scanMode=!!(opts&&opts.scan);
   // 優先：本地預存 OHLCV（方案 A，永遠有資料）
@@ -3240,7 +3240,8 @@ async function fetchYahoo(sym,opts){
     return arr.length>0?arr:null;
   };
   // 掃描模式：斷路器已跳開 → 不再打網路，直接用 localStorage 快取或回 null
-  const skipNet=scanMode&&_yfFailStreak>=YF_BREAKER;
+  const skipNet=scanMode&&(_yfFailStreak>=YF_BREAKER||_yfNetCount>=YF_NET_CAP);
+  if(scanMode&&!skipNet) _yfNetCount++;
   const tBudget=Date.now()+(scanMode?12000:60000);   // 單檔總時間上限
   // 嘗試 v8（主）和 v8 query2（備）兩個 endpoint
   const bases=[
@@ -3539,7 +3540,7 @@ async function startScan(){
   if(cancelBtn) cancelBtn.style.display='';
   pW.classList.add('show'); err.style.display='none';
   allResults=[];
-  _yfFailStreak=0;
+  _yfFailStreak=0; _yfNetCount=0;
   chipsMap={};
   twseFundMap={};
   const cNoteEl=document.getElementById('scanCacheNote');
@@ -4142,6 +4143,43 @@ function scoreBadge(label, cls, detailHTML){
     <div class="score-detail">${detailHTML}</div>
   </div>`;
 }
+// 篩選結果為 0 時：告訴使用者是哪個條件擋掉的，並提供一鍵放寬（只改目前篩選，不動預設）
+function relaxFilter(k){
+  if(k==='cs') setCANSLIM(0,document.getElementById('csMin0'));
+  else if(k==='fund') setFundMin(0,document.getElementById('fundMinAll'));
+  else if(k==='chips'){ if(hideDoubleShort) toggleHideDoubleShort(document.getElementById('hideDoubleShortPill')); }
+  else if(k==='score'){
+    const el=[...document.querySelectorAll('#scoreRow .pill')].find(p=>(p.getAttribute('onclick')||'').includes('setScore(60'));
+    if(el) setScore(60,el);
+  }
+}
+function relaxUntilResults(){
+  for(const k of ['cs','chips','fund','score']){ if(getFiltered().length>0)break; relaxFilter(k); }
+}
+function _emptyHint(){
+  const base='沒有符合篩選條件的股票 🌸';
+  const cnt=()=>getFiltered().length;
+  const tests=[];
+  if(canslimMin>0){const o=canslimMin;canslimMin=0;tests.push(['cs','CANSLIM ≥ '+o+' 改為「全部」',cnt()]);canslimMin=o;}
+  if(fundMin!==0){const o=fundMin;fundMin=0;tests.push(['fund','基本面條件改為「全部」',cnt()]);fundMin=o;}
+  if(hideDoubleShort){hideDoubleShort=false;tests.push(['chips','取消「排除雙賣」',cnt()]);hideDoubleShort=true;}
+  if(scoreMin>60){const o=scoreMin;scoreMin=60;tests.push(['score','VCP 分數 ≥ '+o+' 改為 ≥ 60',cnt()]);scoreMin=o;}
+  const useful=tests.filter(t=>t[2]>0).sort((a,b)=>b[2]-a[2]);
+  if(!useful.length){
+    // 單一條件放寬都沒結果 → 依序累積放寬（CANSLIM → 排除雙賣 → 基本面 → VCP 分數），模擬到有結果為止
+    const sv={cs:canslimMin,fund:fundMin,chips:hideDoubleShort,score:scoreMin};
+    const steps=[];let found=0;
+    const stepDefs=[['cs',canslimMin>0,'CANSLIM 全部',()=>{canslimMin=0;}],['chips',hideDoubleShort,'取消排除雙賣',()=>{hideDoubleShort=false;}],
+      ['fund',fundMin!==0,'基本面全部',()=>{fundMin=0;}],['score',scoreMin>60,'VCP ≥ 60',()=>{scoreMin=60;}]];
+    for(const d of stepDefs){ if(!d[1])continue; d[3](); steps.push(d); found=cnt(); if(found>0)break; }
+    canslimMin=sv.cs;fundMin=sv.fund;hideDoubleShort=sv.chips;scoreMin=sv.score;
+    if(found>0) return base+'<br><span style="font-size:.75rem;color:var(--text2)">目前條件（VCP≥'+scoreMin+'、基本面、CANSLIM≥'+canslimMin+'…）同時成立的股票是 0 檔。</span><br>'
+      +`<button onclick="relaxUntilResults()" style="margin:6px 0 0;padding:6px 14px;border-radius:14px;border:1px solid var(--purple);background:var(--tag);color:var(--text);font-size:.78rem;cursor:pointer">逐步放寬：${steps.map(x=>x[2]).join(' + ')} → <b>${found}</b> 檔</button>`;
+    return base+'<br><span style="font-size:.75rem;color:var(--text2)">請展開「篩選條件」調整。</span>';
+  }
+  const btns=useful.map(t=>`<button onclick="relaxFilter('${t[0]}')" style="margin:4px 4px 0 0;padding:5px 12px;border-radius:14px;border:1px solid var(--purple);background:var(--tag);color:var(--text);font-size:.75rem;cursor:pointer">${t[1]} → <b>${t[2]}</b> 檔</button>`).join('');
+  return base+'<br><span style="font-size:.75rem;color:var(--text2)">目前條件過嚴，一鍵放寬（只改目前篩選）：</span><br>'+btns;
+}
 function renderTable(){
   const filtered=getFiltered(),sorted=getSorted(filtered);
   const counted=allResults.filter(r=>r.vcp).length;
@@ -4158,7 +4196,7 @@ function renderTable(){
       if(hasVcp>0&&passMin===0&&scoreMin>=40){
         tbody.innerHTML=`<tr class="empty-row"><td colspan="21">⚠️ 目前市場整體偏弱，${hasVcp} 支股票 VCP 分數均低於 ${scoreMin} 分<br><span style="font-size:.75rem;color:var(--text2)">台股受外部衝擊，多數股票尚未形成 VCP 型態</span><br><button onclick="document.querySelector('#scoreRow .pill').click()" style="margin-top:6px;padding:4px 14px;background:var(--purple);border:none;border-radius:6px;color:#fff;cursor:pointer;font-size:.82rem">顯示全部股票（忽略分數）</button></td></tr>`;
       } else {
-        tbody.innerHTML='<tr class="empty-row"><td colspan="21">沒有符合篩選條件的股票，請放寬條件 🌸</td></tr>';
+        tbody.innerHTML='<tr class="empty-row"><td colspan="21">'+_emptyHint()+'</td></tr>';
       }
     }
     return;
@@ -6688,7 +6726,7 @@ async function buffettLookupHtml(code,livePrice){
   const note=t=>box(`<div style="font-size:.7rem;color:var(--text2)">${t}</div>`);
   if(!_buffettData)return note('尚無資料（buffett_daily.json 載入失敗）');
   const r=_buffettData.find(x=>x.sym.replace(/\.TWO?$/,'')===String(code));
-  if(!r||!r.moat||!r.yoc)return note('此股票不在分析清單內（目前只分析 VCP 分數 ≥70 的前 40 檔'+(r&&r.error?'；'+_bfEsc(r.error):'')+'）');
+  if(!r||!r.moat||!r.yoc)return note('此股票不在分析清單內（目前分析 VCP 分數 ≥70 的前 40 檔＋近期除息個股；ETF 不適用'+(r&&r.error?'；'+_bfEsc(r.error):'')+'）');
   const hEl=document.getElementById('buffettHurdle'),pEl=document.getElementById('buffettPE');
   const h=Math.min(30,Math.max(1,parseFloat(hEl&&hEl.value)||10))/100, pe=(pEl&&pEl.value)||'15';
   const y=r.yoc,m=r.moat,e=y.exits;
