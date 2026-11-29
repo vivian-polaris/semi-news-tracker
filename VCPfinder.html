@@ -3140,7 +3140,7 @@ async function prefetchLivePrices(stocks){
 // 掃描時的 Yahoo 備援斷路器：本地資料不足 55 天的股票（新上市/新 ETF）才會走備援；
 // 若 proxy 全死（403/CORS），連續失敗達門檻就整輪停用，避免每檔卡 3 網址×6 proxy×10 秒（曾造成掃描數小時無結果）
 let _yfFailStreak=0, _yfNetCount=0;
-const YF_BREAKER=6, YF_NET_CAP=30;   // 每輪掃描最多 30 次網路備援（proxy 偶爾成功會讓連續失敗歸零，仍需總量上限）
+const YF_BREAKER=6, YF_NET_CAP=10;   // 每輪掃描最多 10 次網路備援（proxy 偶爾成功會讓連續失敗歸零，仍需總量上限）
 async function fetchYahoo(sym,opts){
   const scanMode=!!(opts&&opts.scan);
   // 優先：本地預存 OHLCV（方案 A，永遠有資料）
@@ -3179,7 +3179,7 @@ async function fetchYahoo(sym,opts){
   // 掃描模式：斷路器已跳開 → 不再打網路，直接用 localStorage 快取或回 null
   const skipNet=scanMode&&(_yfFailStreak>=YF_BREAKER||_yfNetCount>=YF_NET_CAP);
   if(scanMode&&!skipNet) _yfNetCount++;
-  const tBudget=Date.now()+(scanMode?12000:60000);   // 單檔總時間上限
+  const tBudget=Date.now()+(scanMode?6000:60000);   // 單檔總時間上限
   // 嘗試 v8（主）和 v8 query2（備）兩個 endpoint
   const bases=[
     `https://query1.finance.yahoo.com/v8/finance/chart/${sym}?interval=1d&range=2y&includePrePost=false`,
