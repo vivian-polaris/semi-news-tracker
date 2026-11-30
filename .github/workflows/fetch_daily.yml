@@ -69,12 +69,18 @@ jobs:
         continue-on-error: true
         run: python scripts/fetch_news.py
 
+      - name: Fetch insider holdings (monthly data, checked once a day)
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python scripts/fetch_insider.py
+
       - name: Commit and push data files
         continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add twse_daily.json stocks_tse.json stocks_otc.json exdiv_2026.json stock_codes.json news_daily.json 2>/dev/null || git add twse_daily.json stocks_tse.json stocks_otc.json exdiv_2026.json stock_codes.json
+          git add insider_holdings.json insider_snapshots.json 2>/dev/null || true
           git diff --staged --quiet || git commit -m "data: update all data files $(date -u +'%Y-%m-%d')"
           git pull --rebase origin main
           git push

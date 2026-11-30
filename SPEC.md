@@ -103,6 +103,26 @@ GitHub Actions（自動排程）
 - **入口**：`python scripts/buffett_yoc.py --from-vcp --min-vcp 70 --only-pass`；`python scripts/scan_vcp.py --buffett` 輸出 `buffett_daily.json`（vcp_scan.yml 已加此旗標，每次掃描更新）
 - **前端**：VCPfinder.html 個股快查下方「巴菲特護城河 + 十年持有收益率」折疊卡，讀 `./buffett_daily.json`（VCP≥70 前 40 檔），可勾「只看 6 項全過」；新增「合理價」（買在此價以下十年 IRR≥要求報酬，預設 10%、退場 15x，可調）與「現價 vs 合理價」；所有欄位點標題可排序；近期除息日曆多「巴菲特原則」欄（6 色點＋n/6，全過顯示「✔ 符合」，ETF 不適用）；`--buffett` 會一併分析 exdiv_moneydj.json 內的個股；個股快查結果最後附同款卡片（`buffettLookupHtml(code, livePrice)`，用即時價比合理價；不在清單內的股票顯示說明）
 
+### 8. 內部人持股變化 `scripts/fetch_insider.py`
+- **本月**：TWSE `t187ap11_L`、TPEx `mopsfin_t187ap11_O`（董監、經理人、10% 大股東；只提供最新一個月）
+- **上月**：MOPS `ajax_stapap1` 逐公司回補（限缺上月資料者，預設每次最多 40 檔、間隔 2 秒；`--backfill N` 可調）
+- **計算**：同公司同名者只計一次；只加總兩個月都在名單上的人的增減，新任/解任另計人數
+- **輸出**：`insider_snapshots.json`（每檔最近兩個月 {姓名: 股數}）、`insider_holdings.json`（`{checked, data:{代號:{m,p,chg(股),pct,up,dn,in,out}}}`，m/p 為民國年月）
+- **排程**：fetch_daily.yml 內執行，一天實際抓一次（`--force` 可重跑）
+- **前端**：`loadInsider()` / `insiderHtml(code)`；主表格、今日買點、坡段候選、盤中大跌、爛股警示、除息日曆、巴菲特卡片皆有「內部人持股變化」欄；排序依增減百分比，無資料排最後；ETF 顯示「—」
+
+### 9. 各表格共通欄位
+- 所有股票表格（主表格、今日買點、坡段、盤中大跌、爛股警示、除息日曆、巴菲特卡片）皆有 CANSLIM、巴菲特、內部人持股變化三欄
+- 共用儲存格：`bfCellHtml(code,price)`、`csTdHtml(code)`、`insiderHtml(code)`
+- 巴菲特資料：`scan_vcp.py --buffett` 分析 VCP≥75 前 120 檔＋除息個股＋爛股警示個股（`watch_items`）；Yahoo 回空值時沿用上次有資料的紀錄（`merge_previous`，紀錄含 `asOf`）。不在清單的股票顯示「未分析」
+
+### 10. 今日重點新聞多空判斷
+- `fetch_news.py` `stance_of(title)`：標題關鍵字規則（不呼叫 AI），輸出 `stance`（看多/看空/多空互見/中性）與 `stanceWhy`
+
+### 11. 地緣政治事件解讀與通用排序
+- `GEO_EXPLAIN` / `geoExplainHtml(title)`：每則事件標看多/看空/待觀察＋「發生什麼事 → 對台股影響」（關鍵字規則，中英文標題）
+- 通用排序：沒有 `onclick` 的 `thead th` 一律可點，直接重排 DOM 列；分組標題列固定、無資料排最後、重畫後維持排序（MutationObserver）。排序值可用 `data-sort` 指定
+
 ## 資料結構
 
 ### twse_daily.json

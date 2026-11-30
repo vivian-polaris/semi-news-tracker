@@ -31,6 +31,43 @@ RULES = [
 RULES = [(n, w, re.compile(p, re.I), why) for n, w, p, why in RULES]
 
 
+# 多空判斷（對台股大盤／相關族群）：只看標題字面，逐條可檢查。(方向, regex, 理由)
+# 順序重要：先比對到的詞會從標題移除，避免「降息預期降溫」又被當成「降息」利多
+STANCE = [
+    (-1, r'降息.{0,4}(降溫|落空|延後|無望)', '降息預期降溫，資金成本偏高，壓抑估值'),
+    (1, r'升息.{0,4}(降溫|暫停|結束|放緩)', '升息壓力減輕，有利估值'),
+    (1, r'(關稅|制裁|管制).{0,6}(暫緩|豁免|取消|下調|鬆綁|延後)|(暫緩|豁免|取消|下調|延後).{0,4}(關稅|制裁|管制)|降關稅|貿易協議', '貿易限制放寬，出口股壓力減輕'),
+    (-1, r'關稅|貿易戰|貿易保護', '貿易障礙墊高成本、壓抑出口，台股高度依賴出口'),
+    (-1, r'制裁|出口管制|禁令|封鎖', '供應鏈與出貨受限'),
+    (-1, r'戰爭|開戰|空襲|攻擊|襲船|遇襲|武力攔截|飛彈|無人機|軍演|威脅|(?<!利益)衝突', '地緣風險升高，資金傾向避險'),
+    (-1, r'升息|通膨(升溫|回升|飆)|殖利率(飆|急升|創高)', '利率走高壓抑股票估值'),
+    (1, r'降息|通膨(降溫|放緩)', '利率下行預期有利估值與資金面'),
+    (-1, r'賣超|提款|撤出|斷頭|追繳', '籌碼面賣壓'),
+    (1, r'買超|回補|國安基金|平準基金', '資金進場支撐股價'),
+    (-1, r'重挫|大跌|暴跌|崩|大怒神|下殺|破底|探底|走低|警鐘', '股價急跌，市場信心轉弱'),
+    (1, r'大漲|飆漲|噴出|創新高|反彈|築底|止跌|走高|走揚', '股價轉強或出現止穩訊號'),
+    (-1, r'砍單|下修|衰退|虧損|裁員|供過於求|跌價|疲弱|泡沫', '需求或獲利預期轉差'),
+    (1, r'需求.{0,3}(引爆|爆發|強勁|大增)|缺貨|吃緊|供應緊張|供不應求|漲價|上修|獲利創|營收創|大單', '需求強或供給緊，供應商獲利預期上修（下游成本會增加）'),
+]
+STANCE = [(d, re.compile(p, re.I), why) for d, p, why in STANCE]
+
+
+def stance_of(title):
+    """回傳 (標籤, 理由)。標籤：看多 / 看空 / 多空互見 / 中性"""
+    rest, hits = title, {}
+    for d, rx, why in STANCE:
+        m = rx.search(rest)
+        if m:
+            hits.setdefault(d, []).append(f'「{m.group(0)}」{why}')
+            rest = rx.sub(' ', rest)
+    if not hits:
+        return '中性', '標題沒有明確方向（多為事件預告或一般報導），等結果公布再判斷'
+    if len(hits) == 2:
+        return '多空互見', f'利多：{hits[1][0]}；利空：{hits[-1][0]}'
+    d = next(iter(hits))
+    return ('看多' if d > 0 else '看空'), '；'.join(hits[d][:2])
+
+
 def fetch(cat, n=40):
     r = requests.get(API.format(cat=cat, n=n), headers={'User-Agent': 'Mozilla/5.0'}, timeout=25)
     r.raise_for_status()
@@ -107,6 +144,7 @@ def main():
             'codes': codes_of(s['it'])[:4], 'score': s['score'],
             # 事件日期已知（可提前準備），但結果無法預測
             'scheduled': bool(re.search(r'本週|下週|將公布|將於|聽證會|法說|財報|FOMC|決議|登場|前瞻', s['title'])),
+            **dict(zip(('stance', 'stanceWhy'), stance_of(s['title']))),
         } for s in picked],
     }
     Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')

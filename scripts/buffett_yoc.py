@@ -24,6 +24,7 @@
   - 「當年持有收益率」= 當年 EPS / 買入價（巴菲特的 owner earnings 觀點）
 """
 import argparse
+import datetime
 import json
 import math
 import sys
@@ -378,13 +379,62 @@ def exdiv_items(base_dir):
     return items
 
 
+def watch_items(base_dir):
+    """爛股警示表會出現的個股（GDR、借券暴增/高餘額、法人大賣超），門檻同 VCPfinder.html。"""
+    base = Path(base_dir)
+    try:
+        twse = json.loads((base / 'twse_daily.json').read_text(encoding='utf-8'))
+        tse = json.loads((base / 'stocks_tse.json').read_text(encoding='utf-8')).get('stocks', {})
+        otc = json.loads((base / 'stocks_otc.json').read_text(encoding='utf-8')).get('stocks', {})
+    except Exception:
+        return []
+    ok = lambda c: not c.startswith('00') and (c in tse or c in otc)
+    borrow = {c: v for c, v in twse.get('borrow', {}).items() if ok(c)}
+    surge = sorted((c for c, v in borrow.items() if v.get('changePct', 0) >= 20 and v.get('balance', 0) >= 500),
+                   key=lambda c: -borrow[c]['changePct'])[:20]
+    high = sorted((c for c, v in borrow.items() if v.get('balance', 0) >= 5000),
+                  key=lambda c: -borrow[c]['balance'])[:10]
+    sells = {c: -((v.get('foreignNet') or 0) + (v.get('trustNet') or 0))
+             for c, v in twse.get('chips', {}).items() if ok(c)}
+    heavy = sorted((c for c, n in sells.items() if n > 1_000_000), key=lambda c: -sells[c])[:20]
+    codes = [str(g.get('code')) for g in twse.get('gdr', [])] + surge + high + heavy
+    return [(f'{c}.TW', tse[c].get('n', c), None) if c in tse else (f'{c}.TWO', otc[c].get('n', c), None)
+            for c in dict.fromkeys(codes) if ok(c)]
+
+
+def _has_data(r):
+    return any(v is not None for v in (r.get('fundamentals') or {}).values())
+
+
+def merge_previous(results, previous):
+    """Yahoo 常回整批空值（雲端 IP 被擋）；抓不到時沿用上次有資料的紀錄，不覆蓋成空的。"""
+    old = {r['sym']: r for r in previous if _has_data(r)}
+    today = datetime.date.today().isoformat()
+    merged = []
+    for r in results:
+        if _has_data(r):
+            r['asOf'] = today
+        elif r['sym'] in old:
+            r = old[r['sym']]
+        merged.append(r)
+    return merged
+
+
 def run_on_vcp_results(vcp_results, out_path, min_vcp=70, top=30, extra_items=None, **mod_kwargs):
     """供 scan_vcp.py 呼叫：vcp_results 為其 filtered 清單；extra_items（如除息股）併入並去重。"""
     items = [(r['sym'], r['name'], r['vcp'].get('price'))
              for r in vcp_results if r['vcp']['score'] >= min_vcp][:top]
-    have = {i[0] for i in items}
-    items += [i for i in (extra_items or []) if i[0] not in have]
+    # 以代號去重（VCP 清單優先）
+    uniq = {}
+    for i in items + list(extra_items or []):
+        uniq.setdefault(i[0], i)
+    items = list(uniq.values())
     res = run_on_items(items, BuffettValuationModule(**mod_kwargs))
+    try:
+        previous = json.loads(Path(out_path).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        previous = []
+    res = merge_previous(res, previous)
     Path(out_path).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding='utf-8')
     return res
 
