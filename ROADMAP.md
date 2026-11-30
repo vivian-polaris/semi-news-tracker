@@ -23,12 +23,19 @@
 ## Handover（待接手任務）
 
 ### 2026-11-30 交接
-- [ ] 內部人持股上月資料回補：`python scripts/fetch_insider.py --force --backfill 3000`（可續跑），完成後 commit insider_*.json
-- [ ] 黑天鵝降低誤報：負責人須為事件主角（非發言者/告人者）；排除與公司無關的同名新聞（Walmart/Amazon 地方案件）；改完用 backtest 驗證
-- [ ] 確認 GitHub Actions 上 black_swan.py / fetch_insider.py 能成功抓取（尚未驗證）
+- [ ] 內部人持股上月資料回補：`python scripts/fetch_insider.py --force --backfill 3000`（可續跑），完成後 commit insider_*.json（2026-12-01 執行中）
+- [x] 黑天鵝降低誤報：負責人須為事件主角；排除地方治安案件與公司自辦調查；backtest 紅燈 7→1
+- [x] 確認 GitHub Actions 上 black_swan.py / fetch_insider.py 能抓取（12/1 log：內部人 sii 1088＋otc 898；黑天鵝 38/40，AVGO、TSLA HTTPError）
 - [ ] Telegram 推播（待使用者建 bot）
-- [ ] 校正權值前 20 名單與關稅行事曆（半導體 232 調查狀態未查到）
-- [ ] 驗證盤中大跌表新欄位、手機版版面
+- [x] 校正權值前 20 名單（台股換 4 檔）與關稅行事曆（半導體 232：25% 仍有效，第二階段無公告日期）
+- [x] 驗證盤中大跌表欄位（本機模擬盤中）、手機版版面（390px 模擬）
+
+### 2026-12-01 價格資料事故後續
+- [ ] D1 資料庫清理：`stock_prices` 有大量錯位列。需先刪除再由 `rebuild_history.py` 的結果重新匯入（**刪除前要使用者同意**），完成後前端才可改回讀 D1
+- [ ] `fetch_twse_daily.py` 的週一 FULL_SYNC 用「只跳週末」推算日期寫入 D1（`infer_recent_market_dates`），遇假日整段錯位，清理 D1 前要先改
+- [ ] 觀察 12/1、12/2 盤中排程後 stocks_*.json 沒有重複 K 線
+- [ ] 盤中大跌表「外資昨買」以股數顯示，其他表以張顯示，單位不一致
+- [ ] twse_daily.json 的 `date` 是執行日（T86 逾時沿用舊籌碼時仍標今天），畫面籌碼日期可能偏新
 
 ### 修復 CANSLIM C 欄顯示 0
 **優先級**：P0 | **狀態**：待執行

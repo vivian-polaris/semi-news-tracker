@@ -632,7 +632,7 @@ footer a:hover{text-decoration:underline}
   const KIND={short:'做空報告',gov:'政府調查/禁令',congress:'國會/立委',exec:'負責人事件'};
   const link=t=>'<a href="https://news.google.com/search?q='+encodeURIComponent(t)+'" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">'+esc(t)+'</a>';
   const days=d=>Math.round((new Date(d+'T00:00:00')-new Date(new Date().toDateString()))/86400000);
-  const table=(head,rows)=>'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.72rem"><thead><tr>'
+  const table=(head,rows)=>'<div style="overflow-x:auto"><table style="width:100%;min-width:960px;border-collapse:collapse;font-size:.72rem"><thead><tr>'
     +head.map(h=>'<th style="padding:4px 6px;text-align:left">'+h+'</th>').join('')+'</tr></thead><tbody>'
     +rows.map(r=>'<tr style="border-bottom:1px solid var(--border)">'+r.map(c=>'<td style="padding:5px 6px;vertical-align:top">'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   const h=t=>'<div style="font-weight:800;margin:12px 0 4px">'+t+'</div>';
@@ -649,7 +649,7 @@ footer a:hover{text-decoration:underline}
     const age=(Date.now()-new Date(d.checkedAt))/3600000;
     document.getElementById('swanSummary').textContent='🔴 '+n(3)+'　🟠 '+n(2)+'　🟡 '+n(1)+'　· 監控 '+d.total+' 家 · 更新 '+new Date(d.checkedAt).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
       +(age>36?'（資料過舊！）':'')+(d.scanned<d.total?'（本次只抓到 '+d.scanned+' 家）':'')+' · 點開看明細';
-    let out='<div style="background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);border-radius:8px;padding:6px 10px;margin-bottom:6px;line-height:1.6"><b>試用版，誤報很多。</b>用 2025/01–2026/11 新聞回測：紅燈共 7 次，只有輝達那次明確正確，而且是在事件已經上新聞之後才亮。請一定點標題查證，不要只憑燈號買賣。</div>'
+    let out='<div style="background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);border-radius:8px;padding:6px 10px;margin-bottom:6px;line-height:1.6"><b>試用版，仍可能誤報或漏報。</b>2026-12-01 收緊規則後，用 2025/01–2026/11 新聞回測：紅燈由 7 次減為 1 次（輝達），仍是在事件已經上新聞之後才亮。新規則是照這批舊誤報調整的，不代表以後同樣準確，漏報率沒有量過。請一定點標題查證，不要只憑燈號買賣。</div>'
       +'<div style="color:var(--text2);line-height:1.6">依新聞標題關鍵字累積 12 個月（同類訊號 7 天內需 2 家以上媒體）。<b>只能提醒風險正在累積，無法預測事件何時發生或股價漲跌</b>，會有誤報與漏報。'
       +'🔴 負責人出事且另有其他訊號　🟠 兩類以上訊號　🟡 一類訊號。</div>';
     out+=h('公司風險')+table(['燈號','公司','市場','訊號類型','最新日期','最新訊號（點標題查新聞）'],cs.map(c=>{const L=LV[c.level];return [
@@ -1700,7 +1700,7 @@ async function loadStockPrices(force){
   if(stockPriceLoaded && !force)return;
   if(force) stockPriceLoaded=false;
   const v=new Date().toISOString().slice(0,15).replace('T','-').replace(':','');
-  const applyLoadedStocks=(stocks,dateStr)=>{
+  const applyLoadedStocks=(stocks,dateStr,otcDate)=>{
     if(force||!stockPriceLoaded){
       Object.keys(stockPriceMap).forEach(k=>{if(/^(\d{4,6}|00\d{3,4}[A-Z])$/.test(k))delete stockPriceMap[k];});
     }
@@ -1708,57 +1708,22 @@ async function loadStockPrices(force){
     if(dateStr){
       stockPriceMap.__date=dateStr;
       _tsePriceDate=dateStr;
-      _otcPriceDate=dateStr;
+      _otcPriceDate=otcDate||dateStr;
     }
     stockPriceLoaded=true;
     _checkPriceStaleness();
   };
-  try{
-    let daily=twseDailyMap;
-    if(!daily?.tseStocks?.length&&!daily?.otcStocks?.length){
-      const dailyResp=await fetchTO('./twse_daily.json?v='+v,8000).catch(()=>null);
-      if(dailyResp?.ok){
-        daily=await dailyResp.json();
-        if(daily?.date&&!twseDailyMap?.date)twseDailyMap=daily;
-      }
-    }
-    const codes=[...new Set([
-      ...((daily?.tseStocks||[]).map(s=>String(s?.code||'').trim())),
-      ...((daily?.otcStocks||[]).map(s=>String(s?.code||'').trim())),
-    ].filter(code=>/^(\d{4,6}|00\d{3,4}[A-Z])$/.test(code)))];
-    if(!codes.length) throw new Error('missing-stock-codes');
-    const chunks=[];
-    for(let i=0;i<codes.length;i+=200) chunks.push(codes.slice(i,i+200));
-    const responses=await Promise.all(
-      chunks.map(chunk=>fetchTO(`/api/d1prices?codes=${chunk.join(',')}`,30000).catch(()=>null))
-    );
-    const mergedStocks={};
-    let latestDate='',count=0;
-    for(const resp of responses){
-      if(!resp?.ok) throw new Error('d1-api-failed');
-      const d=await resp.json();
-      if(d?.stocks){
-        Object.assign(mergedStocks,d.stocks);
-        count+=Object.values(d.stocks).filter(s=>Array.isArray(s?.c)&&s.c.length>0).length;
-        if(!latestDate) latestDate=d._price_date||d.date||d?.meta?.last_update||'';
-      }
-    }
-    const maxDays=count>0?Math.max(0,...Object.values(mergedStocks).map(s=>(s.c||[]).length)):0;
-    if(count>0&&maxDays>=30){
-      applyLoadedStocks(mergedStocks,latestDate);
-      return;
-    }
-  }catch(_){}
+  // 2026-12-01 起停用 D1（/api/d1prices）：資料庫內歷史有大量錯位列，清理完成前一律讀靜態價格檔
   try{
     const [r1,r2]=await Promise.all([
       fetchTO(`./stocks_tse.json?v=${v}`,30000).catch(()=>null),
       fetchTO(`./stocks_otc.json?v=${v}`,30000).catch(()=>null),
     ]);
     const mergedStocks={};
-    let count=0,dateStr='';
+    let count=0,dateStr='',otcDate='';
     if(r1?.ok){const d=await r1.json();if(d.stocks){Object.assign(mergedStocks,d.stocks);count+=Object.keys(d.stocks).length;dateStr=d._price_date||d.date||dateStr;}}
-    if(r2?.ok){const d=await r2.json();if(d.stocks){Object.assign(mergedStocks,d.stocks);count+=Object.keys(d.stocks).length;dateStr=dateStr||d._price_date||d.date||'';}}
-    if(count>0) applyLoadedStocks(mergedStocks,dateStr);
+    if(r2?.ok){const d=await r2.json();if(d.stocks){Object.assign(mergedStocks,d.stocks);count+=Object.keys(d.stocks).length;otcDate=d._price_date||d.date||'';dateStr=dateStr||otcDate;}}
+    if(count>0) applyLoadedStocks(mergedStocks,dateStr,otcDate);
   }catch(_){}
 }
 

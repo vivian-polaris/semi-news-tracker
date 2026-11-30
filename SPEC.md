@@ -65,7 +65,7 @@ GitHub Actions（自動排程）
 
 ### 4. 資料取得流程（掃描）
 ```
-1. 優先從 stocks_tse.json / stocks_otc.json 取得歷史價格
+1. 優先從 stocks_tse.json / stocks_otc.json 取得歷史價格（2026-12-01 起停用 D1 `/api/d1prices`，因資料庫有錯位列）
 2. 失敗時 fallback 到 Yahoo Finance CORS proxy（3個輪流）
 3. 籌碼：A) localStorage快取 → B) twse_daily.json → C) TWSE T86 直連
 4. 基本面：twse_daily.json（月營收/季報）+ Yahoo Finance quoteSummary
@@ -127,7 +127,8 @@ GitHub Actions（自動排程）
 - 監控台股/美股權值各 20 家（名單寫死，需定期校正）；Google News RSS 標題關鍵字，訊號類型 short/gov/congress/exec，同類 7 天內需 2 家媒體；帳本保留 365 天
 - 燈號（嚴格版）：紅＝負責人事件且另有一類訊號；橙＝兩類；黃＝一類
 - `update`（6 小時節流）輸出 `black_swan.json`；關稅日期手動維護於 `black_swan_calendar.json`；Telegram 需 secrets `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID`
-- 回測：`fetch` / `backtest`（2025-01～2026-11）。紅燈推播 7 次，僅輝達一次明確正確且在事件見報後才亮 → 未達原訂上線標準，依使用者要求以「試用版」上線
+- 負責人事件須「本人是主角」（`boss_is_subject`）；`gov` 類排除地方治安案件（有聯邦機關/總部搜索字樣除外）；`update` 會依現行規則清掉帳本舊訊號
+- 回測：`fetch` / `backtest`（2025-01～2026-11）。原規則紅燈推播 7 次；2026-12-01 收緊後 1 次（輝達，事件見報後才亮）。規則依同一批誤報調整，漏報率未量測，仍標「試用版」
 
 ## 資料結構
 
@@ -144,13 +145,14 @@ GitHub Actions（自動排程）
 ### stocks_tse.json / stocks_otc.json
 ```json
 {
-  "2330": {
-    "name": "台積電",
-    "sector": "半導體",
-    "history": [ { "date": "2026-04-19", "open": 900, "high": 920, "low": 895, "close": 910, "volume": 12345678 } ]
-  }
+  "date": "20261201",
+  "_price_date": "2026-11-30",
+  "stocks": { "2330": { "n": "台積電", "_d": "2026-11-30", "c": [2280, 2180], "h": [], "l": [], "v": [67300182] } }
 }
 ```
+- 陣列最新在前、最多 252 根、**沒有逐列日期**；成交量單位為股
+- 寫入規則（`fetch_twse_daily.py`）：日期以報價列自帶 `Date` 為準；比現有舊的資料一律丟棄；八成以上股票收高低量與前一根完全相同視為休市重播（`is_replay`）丟棄
+- 插錯無法就地修正，需用 `python scripts/rebuild_history.py`（Yahoo 日線、未還原股利）整批重建
 
 ## 部署架構
 

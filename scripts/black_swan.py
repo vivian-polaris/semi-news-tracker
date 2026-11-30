@@ -17,17 +17,17 @@ from urllib.parse import urlencode
 
 import requests
 
-# (代號, 顯示名, 市場, 標題比對, 執行長/董事長比對)。名單為 2026-11 的近似權值前 20，需定期校正
+# (代號, 顯示名, 市場, 標題比對, 執行長/董事長比對)。台股名單 2026-12-01 依證交所股本×11/30 收盤價校正（董事長姓名取自 t187ap03_L）；需定期校正
 TW = [
     ('2330', '台積電', '台積電|TSMC', '魏哲家'), ('2317', '鴻海', '鴻海|Foxconn', '劉揚偉'),
     ('2454', '聯發科', '聯發科', '蔡明介|蔡力行'), ('2308', '台達電', '台達電', '鄭平'),
     ('2881', '富邦金', '富邦金', '蔡明興|蔡明忠'), ('2382', '廣達', '廣達', '林百里'),
     ('2891', '中信金', '中信金', '顏文隆'), ('2882', '國泰金', '國泰金', '蔡宏圖'),
     ('3711', '日月光', '日月光', '張虔生'), ('2412', '中華電', '中華電', '簡志誠'),
-    ('2886', '兆豐金', '兆豐金', '董瑞斌'), ('2884', '玉山金', '玉山金', '黃男州'),
+    ('1303', '南亞塑膠', r'南亞塑膠|(?<!東)南亞(?=董事長|公司|[（(]1303)', '吳嘉昭'), ('2408', '南亞科', '南亞科', '鄒明仁'),
     ('2303', '聯電', '聯電', '洪嘉聰'), ('6669', '緯穎', '緯穎', '洪麗甯'),
-    ('2357', '華碩', '華碩', '施崇棠'), ('2885', '元大金', '元大金', '馬維建'),
-    ('3231', '緯創', '緯創', '林憲銘'), ('2345', '智邦', '智邦', '李訓德'),
+    ('3037', '欣興', '欣興', '簡山傑'), ('2885', '元大金', '元大金', '翁健'),
+    ('2887', '台新新光金', '台新新光|台新金', '吳東亮'), ('2345', '智邦', '智邦', '黃國修|李訓德'),
     ('2383', '台光電', '台光電', '董定宇'), ('3017', '奇鋐', '奇鋐', '沈慶行'),
 ]
 US = [
@@ -46,15 +46,43 @@ COMPANIES = [(c, n, 'TW', m, boss) for c, n, m, boss in TW] + [(c, n, 'US', m, b
 
 # 律師事務所招攬、股價評論等雜訊
 NOISE = re.compile(r'class action|law firm|investor alert|shareholder rights|reminds investors|deadline|Rosen|Pomerantz|'
-                   r'short interest|price target|股價目標|目標價|調查顯示|調查發現|大調查|民調|問卷|討論牆|investors with|investors who|encourages (stock|share)holders|LLC (initiates|investigates)', re.I)
+                   r'short interest|price target|股價目標|目標價|調查顯示|調查發現|大調查|民調|問卷|討論牆|經濟調查|信心調查|國民.{0,6}調查|apple (cider|orchard|valley|county|pie)|investors with|investors who|encourages (stock|share)holders|LLC (initiates|investigates)', re.I)
 SIGNALS = {
     'short': re.compile(r'short[- ]seller|\bshorts\b.{0,40}\bover\b|short report|做空報告|做空機構|放空報告', re.I),
     'gov': re.compile(r'investigat|\bprobes?\b|subpoena|indict|\braid(ed|s)?\b|blacklist|entity list|antitrust|espionage|'
                       r'調查|搜索|約談|起訴|傳票|禁售|實體清單|反壟斷|反托拉斯|間諜', re.I),
     'congress': re.compile(r'lawmakers|senators?\b|House (committee|panel)|congressional|國會|眾議員|參議員|立委質詢', re.I),
 }
-BAD_EXEC = (r'resign|steps? down|ouster|ousted|affair|scandal|misconduct|arrest|indict|investigat|'
-            r'請辭|辭任|下台|解任|外遇|婚外情|醜聞|約談|羈押|交保|起訴|搜索')
+# 與公司經營無關的地方治安事件（只套用在 gov 類）；有聯邦機關或總部/辦公室搜索字樣者不排除
+LOCAL = re.compile(r'parking lot|shot dead|shooting|stabb|homicide|murder|death investigation|medical emergency|suspicious package|'
+                   r'bomb (squad|threat)|shoplift|theft|robbery|stolen|arson|police (investigation|investigate|are investigating|probe)|'
+                   r'(fatal|deadly) .{0,30}crash', re.I)
+NOT_LOCAL = re.compile(r'\b(SEC|DOJ|FTC|FAA|NHTSA|NTSB|FBI|federal|raid\w*|headquarters|offices?)\b', re.I)
+
+
+def boss_is_subject(title, boss_rx):
+    """負責人本身是出事的主角才算；發言者、告人者、評論別人醜聞、被外界要求下台都不算。"""
+    b = rf'(?:{boss_rx})'
+    if re.search(rf'(?:demand\w*|calls? for|calling for|want\w*|urg\w*)\s+(?:\w+\s+){{0,2}}{b}', title, re.I):
+        return False
+    gap = r'(?:(?![告訴爆批轟喊談])[^\s，,。！!？?；;：:｜|「」、…]){0,6}'
+    patterns = (
+        # 負責人 + 自己的動作/遭遇
+        rf'{b}(?:,[^,]{{0,40}},)?\s+(?:(?:has|is|was|to|will|reportedly|abruptly|just|officially)\s+){{0,2}}'
+        rf'(?:resign(?:s|ed|ing)?\b|steps? down|stepping down|quits?\b|ousted|arrested|indicted|charged\b|under (?:\w+ )?investigation|'
+        rf'faces? (?:\w+ ){{0,3}}(?:probe|investigation|charges|indictment|subpoena)|admits? (?:\w+ ){{0,2}}affair)',
+        # 負責人的醜聞/下台
+        rf"{b}(?:['’]s|-\w+)?\s+(?:(?:alleged|reported|china|spy|sex|secret)\s+){{0,3}}"
+        rf'(?:affairs?\b|scandal|resignation|ouster|arrest|indictment|misconduct)',
+        # 針對負責人的調查/起訴
+        rf'(?:investigation into|probe into|charges against|indictment of|arrest of|ouster of|(?:is|are) investigating|subpoenas?)\s+'
+        rf"(?:(?:\w+\s+)?CEO\s+)?(?:[A-Z]\w+\s+)?{b}(?!['’]s)",  # 「probe into Musk's 產品」查的是產品
+        rf'{b}{gap}(?:請辭|辭任|下台|解任|外遇|婚外情|醜聞|羈押|交保|(?:遭|被|涉){gap}(?:約談|起訴|搜索|調查))',
+        rf'(?:約談|(?<!不)起訴|搜索|羈押|拘提|解任|撤換){gap}{b}',
+    )
+    return any(re.search(p, title, re.I) for p in patterns)
+
+
 FORMAL = re.compile(r'subpoena|indict|\braid(ed|s)?\b|criminal|傳票|起訴|搜索|約談|羈押', re.I)
 QUERY = {
     'US': '"{n}" (investigation OR probe OR "short seller" OR lawmakers OR resign OR scandal OR subpoena)',
@@ -121,7 +149,9 @@ def classify(item, name_rx, boss_rx):
     if re.search(rf'(?:{name_rx})(?:[（(]\d+[）)])?(?:最新)?調查(?!局)', t):  # 公司自己發布的調查報告
         return []
     kinds = [k for k, rx in SIGNALS.items() if rx.search(t)]
-    if boss and re.search(BAD_EXEC, t, re.I):
+    if LOCAL.search(t) and not NOT_LOCAL.search(t):
+        kinds = [k for k in kinds if k != 'gov']
+    if boss and boss_is_subject(t, boss_rx):
         kinds.append('exec')
     return kinds
 
@@ -298,7 +328,9 @@ def update(seed=None, force=False):
     session.headers['User-Agent'] = 'Mozilla/5.0'
     ledger, pushes, ok = {}, [], 0
     for code, name, market, name_rx, boss_rx in COMPANIES:
-        prev = old.get('ledger', {}).get(code, [])
+        # 規則改版後，帳本裡不再符合的舊訊號一併清掉
+        prev = [x for x in old.get('ledger', {}).get(code, [])
+                if x[1] in classify({'t': x[2]}, name_rx, boss_rx)]
         if seed:
             items = [i for f in seed.glob(f'{code}_*.json') for i in load(f, [])]
             prev = merge_ledger(prev, signals_for(list({(i['t'], i['s']): i for i in items}.values()),

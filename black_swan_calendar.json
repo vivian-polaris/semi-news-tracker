@@ -1,9 +1,20 @@
 {
- "note": "手動維護的已公告關稅/貿易日期；只放查得到來源的項目",
+ "note": "手動維護的已公告關稅/貿易日期；只放查得到來源的項目。半導體 232（Proclamation 11002，2026-01-15 起對特定先進晶片 25%）查詢當下仍有效、第二階段未見公告日期，故不列行事曆",
  "events": [
-  {"date": "2026-12-04", "title": "美國多晶矽 232 條款生效（最低進口價＋15% 關稅）", "impact": "太陽能、矽晶圓供應鏈", "confirmed": true,
-   "source": "https://www.federalregister.gov/documents/2026/09/24/2026-19537/measures-to-restrict-stockpiling-of-polysilicon-and-polysilicon-derivatives-under-proclamation-11052"},
-  {"date": "2027-01-10", "title": "美中貿易休戰（宣布延長兩個月後）到期", "impact": "電子、半導體、出口股全面", "confirmed": false,
-   "source": "https://finance.yahoo.com/economy/policy/articles/us-china-extend-trade-war-145500229.html"}
- ]
+  {
+   "date": "2026-12-04",
+   "title": "美國多晶矽 232 條款生效（最低進口價＋15% 關稅）",
+   "impact": "太陽能、矽晶圓供應鏈",
+   "confirmed": true,
+   "source": "https://www.federalregister.gov/documents/2026/09/24/2026-19537/measures-to-restrict-stockpiling-of-polysilicon-and-polysilicon-derivatives-under-proclamation-11052"
+  },
+  {
+   "date": "2027-01-10",
+   "title": "美中貿易休戰（宣布延長兩個月後）到期",
+   "impact": "電子、半導體、出口股全面",
+   "confirmed": false,
+   "source": "https://finance.yahoo.com/economy/policy/articles/us-china-extend-trade-war-145500229.html"
+  }
+ ],
+ "checked": "2026-12-01"
 }

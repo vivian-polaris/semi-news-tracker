@@ -543,6 +543,18 @@ def fetch_tpex_prices_today():
     return {}, None
 
 
+def is_replay(existing, today_prices, trading_date):
+    """休市日各報價源會重播前一交易日，卻掛上今天日期；八成以上股票的收高低量完全相同即判定為重播"""
+    same = total = 0
+    for code, q in today_prices.items():
+        h = existing.get(code)
+        if not h or not h.get('c') or h.get('_d', '') >= (trading_date or ''):
+            continue
+        total += 1
+        same += [h['c'][0], h['h'][0], h['l'][0], h['v'][0]] == [q['c'], q['h'], q['l'], q['v']]
+    return total > 100 and same / total > 0.8
+
+
 def update_price_history(existing, today_prices, name_map, trading_date=None):
     """
     增量更新歷史 OHLCV：
@@ -1743,6 +1755,12 @@ def main():
         tse_ok = False
     if otc_ok and (tpex_price_date or '9') < prev_otc:
         print(f'  ⚠️ TPEX 回傳舊資料（{tpex_price_date} < {prev_otc}），丟棄')
+        otc_ok = False
+    if tse_ok and is_replay(existing_tse_price, twse_today, twse_price_date_api or last_trading_date_tw()):
+        print('  ⚠️ TWSE 報價與前一交易日完全相同（休市重播），丟棄')
+        tse_ok = False
+    if otc_ok and is_replay(existing_otc_price, tpex_today, tpex_price_date):
+        print('  ⚠️ TPEX 報價與前一交易日完全相同（休市重播），丟棄')
         otc_ok = False
 
     # _price_date：用 FMTQIK 或 MIS 補抓後的實際交易日
