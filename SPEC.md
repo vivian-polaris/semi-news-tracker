@@ -123,6 +123,12 @@ GitHub Actions（自動排程）
 - `GEO_EXPLAIN` / `geoExplainHtml(title)`：每則事件標看多/看空/待觀察＋「發生什麼事 → 對台股影響」（關鍵字規則，中英文標題）
 - 通用排序：沒有 `onclick` 的 `thead th` 一律可點，直接重排 DOM 列；分組標題列固定、無資料排最後、重畫後維持排序（MutationObserver）。排序值可用 `data-sort` 指定
 
+### 12. 黑天鵝警告（試用版）`scripts/black_swan.py`
+- 監控台股/美股權值各 20 家（名單寫死，需定期校正）；Google News RSS 標題關鍵字，訊號類型 short/gov/congress/exec，同類 7 天內需 2 家媒體；帳本保留 365 天
+- 燈號（嚴格版）：紅＝負責人事件且另有一類訊號；橙＝兩類；黃＝一類
+- `update`（6 小時節流）輸出 `black_swan.json`；關稅日期手動維護於 `black_swan_calendar.json`；Telegram 需 secrets `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID`
+- 回測：`fetch` / `backtest`（2025-01～2026-11）。紅燈推播 7 次，僅輝達一次明確正確且在事件見報後才亮 → 未達原訂上線標準，依使用者要求以「試用版」上線
+
 ## 資料結構
 
 ### twse_daily.json

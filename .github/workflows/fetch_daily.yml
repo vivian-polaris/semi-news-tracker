@@ -74,6 +74,14 @@ jobs:
         timeout-minutes: 8
         run: python scripts/fetch_insider.py
 
+      - name: Black swan warnings (self-throttled to every 6 hours)
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/black_swan.py update
+
       - name: Commit and push data files
         continue-on-error: true
         run: |
@@ -81,6 +89,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add twse_daily.json stocks_tse.json stocks_otc.json exdiv_2026.json stock_codes.json news_daily.json 2>/dev/null || git add twse_daily.json stocks_tse.json stocks_otc.json exdiv_2026.json stock_codes.json
           git add insider_holdings.json insider_snapshots.json 2>/dev/null || true
+          git add black_swan.json 2>/dev/null || true
           git diff --staged --quiet || git commit -m "data: update all data files $(date -u +'%Y-%m-%d')"
           git pull --rebase origin main
           git push

@@ -22,6 +22,14 @@
 
 ## Handover（待接手任務）
 
+### 2026-11-30 交接
+- [ ] 內部人持股上月資料回補：`python scripts/fetch_insider.py --force --backfill 3000`（可續跑），完成後 commit insider_*.json
+- [ ] 黑天鵝降低誤報：負責人須為事件主角（非發言者/告人者）；排除與公司無關的同名新聞（Walmart/Amazon 地方案件）；改完用 backtest 驗證
+- [ ] 確認 GitHub Actions 上 black_swan.py / fetch_insider.py 能成功抓取（尚未驗證）
+- [ ] Telegram 推播（待使用者建 bot）
+- [ ] 校正權值前 20 名單與關稅行事曆（半導體 232 調查狀態未查到）
+- [ ] 驗證盤中大跌表新欄位、手機版版面
+
 ### 修復 CANSLIM C 欄顯示 0
 **優先級**：P0 | **狀態**：待執行
 **問題描述**：CANSLIM C欄（Current EPS成長 ≥25%）在多數股票顯示 0% 或 null

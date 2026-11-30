@@ -614,6 +614,66 @@ footer a:hover{text-decoration:underline}
   <div id="lookupResult" style="margin-top:12px;display:none"></div>
 </div>
 
+<!-- ── 黑天鵝警告（資料：black_swan.json，由 scripts/black_swan.py 產生）── -->
+<div id="swanWrap" class="lcard" style="display:none;margin:0 0 12px">
+  <div id="swanBanner"></div>
+  <details>
+    <summary style="cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span style="font-size:.75rem;font-weight:800;color:#f87171;letter-spacing:.06em">黑天鵝警告</span>
+      <span id="swanSummary" style="font-size:.62rem;color:var(--text2)"></span>
+    </summary>
+    <div id="swanBody" style="font-size:.74rem;margin-top:8px"></div>
+  </details>
+</div>
+<script>
+(function(){
+  const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const LV={3:['🔴','紅','#f87171','檢查停損與部位'],2:['🟠','橙','#fb923c','不加碼'],1:['🟡','黃','#fbbf24','留意']};
+  const KIND={short:'做空報告',gov:'政府調查/禁令',congress:'國會/立委',exec:'負責人事件'};
+  const link=t=>'<a href="https://news.google.com/search?q='+encodeURIComponent(t)+'" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">'+esc(t)+'</a>';
+  const days=d=>Math.round((new Date(d+'T00:00:00')-new Date(new Date().toDateString()))/86400000);
+  const table=(head,rows)=>'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.72rem"><thead><tr>'
+    +head.map(h=>'<th style="padding:4px 6px;text-align:left">'+h+'</th>').join('')+'</tr></thead><tbody>'
+    +rows.map(r=>'<tr style="border-bottom:1px solid var(--border)">'+r.map(c=>'<td style="padding:5px 6px;vertical-align:top">'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  const h=t=>'<div style="font-weight:800;margin:12px 0 4px">'+t+'</div>';
+  async function load(){
+    let d;
+    try{const r=await fetch('./black_swan.json?v='+new Date().toISOString().slice(0,13));if(!r.ok)return;d=await r.json();}catch(_){return;}
+    const cs=d.companies||[];
+    const recentRed=cs.filter(c=>c.level===3&&c.lastExec&&-days(c.lastExec[0])<=30); // 只有 30 天內的負責人事件才上橫幅
+    const soon=(d.calendar||[]).filter(e=>{const n=days(e.date);return n>=0&&n<=7;});
+    const banner=recentRed.map(c=>'🔴 <span style="font-size:.6rem;color:var(--text2)">試用版・請查證</span> <b>'+esc(c.name)+'</b>（'+esc(c.code)+'）'+esc(c.lastExec[0].slice(5))+'：'+link(c.lastExec[1]))
+      .concat(soon.map(e=>'⏰ <b>'+(days(e.date)===0?'今天':days(e.date)+' 天後')+'</b>：'+esc(e.title)));
+    document.getElementById('swanBanner').innerHTML=banner.length?'<div style="background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.45);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:.74rem;line-height:1.8">'+banner.join('<br>')+'</div>':'';
+    const n=l=>cs.filter(c=>c.level===l).length;
+    const age=(Date.now()-new Date(d.checkedAt))/3600000;
+    document.getElementById('swanSummary').textContent='🔴 '+n(3)+'　🟠 '+n(2)+'　🟡 '+n(1)+'　· 監控 '+d.total+' 家 · 更新 '+new Date(d.checkedAt).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
+      +(age>36?'（資料過舊！）':'')+(d.scanned<d.total?'（本次只抓到 '+d.scanned+' 家）':'')+' · 點開看明細';
+    let out='<div style="background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);border-radius:8px;padding:6px 10px;margin-bottom:6px;line-height:1.6"><b>試用版，誤報很多。</b>用 2025/01–2026/11 新聞回測：紅燈共 7 次，只有輝達那次明確正確，而且是在事件已經上新聞之後才亮。請一定點標題查證，不要只憑燈號買賣。</div>'
+      +'<div style="color:var(--text2);line-height:1.6">依新聞標題關鍵字累積 12 個月（同類訊號 7 天內需 2 家以上媒體）。<b>只能提醒風險正在累積，無法預測事件何時發生或股價漲跌</b>，會有誤報與漏報。'
+      +'🔴 負責人出事且另有其他訊號　🟠 兩類以上訊號　🟡 一類訊號。</div>';
+    out+=h('公司風險')+table(['燈號','公司','市場','訊號類型','最新日期','最新訊號（點標題查新聞）'],cs.map(c=>{const L=LV[c.level];return [
+      '<span data-sort="'+c.level+'" style="color:'+L[2]+';font-weight:800;white-space:nowrap">'+L[0]+' '+L[1]+'</span><br><span style="font-size:.6rem;color:var(--text2)">'+L[3]+'</span>',
+      '<b>'+esc(c.name)+'</b> <span style="color:var(--text2)">'+esc(c.code)+'</span>', c.market==='TW'?'台股':'美股',
+      c.kinds.map(k=>esc(KIND[k]||k)).join('、'), esc(c.last),
+      c.signals.slice(0,3).map(x=>'<div><span style="color:var(--text2)">'+esc(x.d.slice(5))+' '+esc(KIND[x.k]||x.k)+'</span> '+link(x.t)+'</div>').join('')];}));
+    const cal=(d.calendar||[]).filter(e=>days(e.date)>=0).sort((a,b)=>a.date.localeCompare(b.date));
+    out+=h('關稅與貿易：已公告日期')+(cal.length?table(['日期','倒數天數','事件','影響族群','來源'],cal.map(e=>[esc(e.date),days(e.date)+' 天',esc(e.title)+(e.confirmed?'':' <span style="color:#fbbf24">（待官方確認）</span>'),esc(e.impact),/^https:\/\//.test(e.source||'')?'<a href="'+esc(e.source)+'" target="_blank" rel="noopener" style="color:var(--purple)">查看</a>':'—'])):'<div>目前沒有登錄的日期</div>');
+    const tn=d.tariffNews||[];
+    out+=h('關稅與貿易：近 3 天突發消息（無法事前警告）')+(tn.length?tn.map(x=>'<div style="margin-bottom:3px"><span style="color:var(--text2)">'+esc(x.d.slice(5))+'</span> '+link(x.t)+(x.sectors.length?' <span style="color:#fb923c">留意：'+x.sectors.map(esc).join('、')+'</span>':'')+'</div>').join(''):'<div>沒有偵測到多家媒體報導的新動作</div>');
+    const m=d.market||{};
+    const parts=[];
+    if(m.vix)parts.push('美股恐慌指數 VIX '+m.vix.v+'（5 日 '+(m.vix.chg5>0?'+':'')+m.vix.chg5+'%'+(m.vix.v>=25?'，<b style="color:#f87171">偏高</b>':'')+'）');
+    if(m.twd)parts.push('美元/台幣 '+m.twd.v+'（5 日 '+(m.twd.chg5>0?'台幣貶 ':'台幣升 ')+Math.abs(m.twd.chg5)+'%）');
+    if(m.foreign)parts.push('外資當日合計 '+(m.foreign.lots>0?'買超 ':'賣超 ')+Math.abs(m.foreign.lots).toLocaleString()+' 張');
+    out+=h('市場溫度（看市場是否脆弱，不能預測消息）')+'<div>'+(parts.join('　·　')||'暫無資料')+'</div>';
+    document.getElementById('swanBody').innerHTML=out;
+    document.getElementById('swanWrap').style.display='block';
+  }
+  window.addEventListener('load',load);
+})();
+</script>
+
 <!-- ── 今日重點新聞（資料：news_daily.json，由 scripts/fetch_news.py 產生；只列 ≤5 則）── -->
 <div id="newsWrap" class="lcard" style="margin:10px 0 12px;display:none">
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
