@@ -474,8 +474,12 @@ def fetch_twse_prices_today():
     data = get('https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL')
     if data and isinstance(data, list) and len(data) > 100:
         result = _parse_twse_openapi_prices(data)
-        # 從 FMTQIK 取得交易日期（STOCK_DAY_ALL 無日期欄位）
-        fmtqik = get('https://openapi.twse.com.tw/v1/exchangeReport/FMTQIK')
+        # 日期以價格列自帶的 Date 為準：openapi 偶爾回舊快照，不能拿另一支 API 的日期來標
+        raw = str(data[0].get('Date', '') or '').strip()
+        if len(raw) == 7 and raw.isdigit():
+            price_date = f'{int(raw[:3]) + 1911}-{raw[3:5]}-{raw[5:7]}'
+        # 沒有 Date 欄位時才退回 FMTQIK
+        fmtqik = None if price_date else get('https://openapi.twse.com.tw/v1/exchangeReport/FMTQIK')
         if fmtqik and isinstance(fmtqik, list) and len(fmtqik) > 0:
             raw_date = str(fmtqik[-1].get('Date', '') or '').strip()
             if len(raw_date) == 7 and raw_date.isdigit():
@@ -556,6 +560,8 @@ def update_price_history(existing, today_prices, name_map, trading_date=None):
         name = name_map.get(code, code)
         if code in out:
             hist = out[code]
+            if hist.get('_d', '') > today_tw:
+                continue  # 比現有更舊的資料，插入會打亂 K 線順序
             if hist.get('_d') == today_tw:
                 # 同日：取代第一根（即時更新當日高低收量）
                 hist['c'] = [today['c']] + (hist.get('c') or [])[1:]
@@ -628,7 +634,7 @@ def fetch_twse_mis_prices(all_stocks):
 
     GLM 調查確認：
     - batch_size 必須 ≤ 15（100 支會超過 URL 長度限制導致 414/500）
-    - v 欄位已是「股」(shares)，不需乘 1000
+    - v 欄位是「張」，需乘 1000 才與官方收盤行情（股）同單位
     - 需先 warm-up session 取得 Cookie
     - sleep 1.0s（Azure IP 容易被 TWSE rate-limit）
     """
@@ -681,9 +687,9 @@ def fetch_twse_mis_prices(all_stocks):
                     h = _fv(item.get('h'), z)
                     l = _fv(item.get('l'), z)
                     o = _fv(item.get('o'), z)
-                    # v is already in shares (股), NOT lots (張) — no *1000 needed
+                    # MIS 的 v 是張，換算成股
                     try:
-                        v = int(float(str(item.get('v') or '0').replace(',', '')))
+                        v = int(float(str(item.get('v') or '0').replace(',', ''))) * 1000
                     except (ValueError, TypeError):
                         v = 0
                     result[code] = {
@@ -1711,8 +1717,8 @@ def main():
         twse_today, twse_price_date_api = fetch_twse_prices_today()
         tpex_today, tpex_price_date = fetch_tpex_prices_today()
 
-        # TWSE FMTQIK 延遲更新（通常要到晚上 20:00 後才有今日資料）
-        # 若 TPEX 已有今日資料但 FMTQIK 還在昨日 → 改用 MIS 即時 API 補抓 TSE 今日收盤
+        # TWSE openapi 延遲更新（通常要到晚上才有今日資料）
+        # 若 TPEX 已有今日資料但 TWSE 還在昨日 → 改用 MIS 即時 API 補抓 TSE 今日收盤
         today_tw = last_trading_date_tw()
         if (tpex_price_date == today_tw
                 and twse_price_date_api
@@ -1726,12 +1732,18 @@ def main():
                     twse_price_date_api = today_tw
                     print(f'  ✅ MIS 補抓成功：{len(mis_today)} 支，price_date={today_tw}')
                 else:
-                    twse_price_date_api = today_tw
-                    print(f'  ⚠️ MIS 補抓不足（{len(mis_today)} 支），沿用 STOCK_DAY_ALL，date 強制更新為今日')
+                    print(f'  ⚠️ MIS 補抓不足（{len(mis_today)} 支），沿用 STOCK_DAY_ALL 與其原日期')
 
     # 若官方 API 回傳資料不足（市場休假/API 故障），保留舊資料
     tse_ok = len(twse_today) > 100
     otc_ok = len(tpex_today) > 100
+    prev_tse, prev_otc = existing.get('_tse_price_date', ''), existing.get('_otc_price_date', '')
+    if tse_ok and (twse_price_date_api or '9') < prev_tse:
+        print(f'  ⚠️ TWSE 回傳舊資料（{twse_price_date_api} < {prev_tse}），丟棄')
+        tse_ok = False
+    if otc_ok and (tpex_price_date or '9') < prev_otc:
+        print(f'  ⚠️ TPEX 回傳舊資料（{tpex_price_date} < {prev_otc}），丟棄')
+        otc_ok = False
 
     # _price_date：用 FMTQIK 或 MIS 補抓後的實際交易日
     tse_price_date = (twse_price_date_api or last_trading_date_tw()) if tse_ok else existing.get('_tse_price_date', '')
