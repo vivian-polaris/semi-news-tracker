@@ -152,7 +152,7 @@ GitHub Actions（自動排程）
 ```
 - 陣列最新在前、最多 252 根、**沒有逐列日期**；成交量單位為股
 - 寫入規則（`fetch_twse_daily.py`）：日期以報價列自帶 `Date` 為準；比現有舊的資料一律丟棄；八成以上股票收高低量與前一根完全相同視為休市重播（`is_replay`）丟棄
-- 插錯無法就地修正，需用 `python scripts/rebuild_history.py`（Yahoo 日線、未還原股利）整批重建
+- 插錯無法就地修正，需用 `python scripts/rebuild_history_official.py`（證交所 MI_INDEX＋櫃買 dailyQuotes 逐日全市場資料、未還原股利、成交量為股）整批重建；舊的 Yahoo 版 `rebuild_history.py` 舊資料有缺日／錯值，已停用
 
 ## 部署架構
 

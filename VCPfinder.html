@@ -4789,7 +4789,7 @@ function renderTable(){
     if(!candidates.length){wrap.style.display='none';return;}
     wrap.style.display='block';
     cnt.textContent=`（${candidates.length} 支）`;
-    const fmtFNet=n=>n>=10000?`+${(n/10000).toFixed(1)}萬`:n>=1000?`+${(n/1000).toFixed(1)}千`:`+${n}`;
+    const fmtFNet=n=>`+${Math.round(n/1000).toLocaleString()}張`; // chips 單位為股，÷1000 = 張
     body.innerHTML=`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.76rem">
       <thead><tr style="border-bottom:1px solid var(--border);font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em">
         <th style="padding:4px 8px;text-align:left;color:var(--text2)">#</th>
@@ -6287,7 +6287,7 @@ function renderBadStocks(){
 
   // ── 機構大賣超（外資+投信淨賣超 ≥1,000張，今日實際大盤）────────────
   if(heavySellArr.length){
-    const chipsDate=twseDailyMap?.date?twseDailyMap.date.slice(0,4)+'/'+twseDailyMap.date.slice(4,6)+'/'+twseDailyMap.date.slice(6):'';
+    const _cd=twseDailyMap?.chipsDate||twseDailyMap?.date||'';const chipsDate=_cd?_cd.slice(0,4)+'/'+_cd.slice(4,6)+'/'+_cd.slice(6):'';
     html+=`<tr><td colspan="8" style="padding:4px 8px;font-size:.6rem;font-weight:700;color:#fb923c;text-transform:uppercase;letter-spacing:.08em;background:rgba(251,146,60,.06)">
       🏦 機構大賣超 — 外資+投信淨賣超 ≥1,000張${chipsDate?' ('+chipsDate+')':''} · 今日實際大盤數字
     </td></tr>`;

@@ -30,13 +30,14 @@
 - [x] 校正權值前 20 名單（台股換 4 檔）與關稅行事曆（半導體 232：25% 仍有效，第二階段無公告日期）
 - [x] 驗證盤中大跌表欄位（本機模擬盤中）、手機版版面（390px 模擬）
 
-### 2026-12-01 價格資料事故後續
-- [ ] 抽驗重建後的歷史：上市多抽幾檔、**上櫃尚未與官方比對**；上市 2 檔、上櫃 6 檔 Yahoo 抓不到仍是舊內容
-- [ ] D1 資料庫清理：`stock_prices` 有大量錯位列。需先刪除再由 `rebuild_history.py` 的結果重新匯入（**刪除前要使用者同意**），完成後前端才可改回讀 D1
-- [ ] `fetch_twse_daily.py` 的週一 FULL_SYNC 用「只跳週末」推算日期寫入 D1（`infer_recent_market_dates`），遇假日整段錯位，清理 D1 前要先改
-- [ ] 觀察 12/1、12/2 盤中排程後 stocks_*.json 沒有重複 K 線
-- [ ] 盤中大跌表「外資昨買」以股數顯示，其他表以張顯示，單位不一致
-- [ ] twse_daily.json 的 `date` 是執行日（T86 逾時沿用舊籌碼時仍標今天），畫面籌碼日期可能偏新
+### 2026-12-01 價格資料事故後續（12/2 夜間處理）
+- [x] 抽驗：Yahoo 重建的歷史越舊越錯（約 120 天前上市 12%、上櫃 20% 與官方不符）。改用官方逐日全市場資料重建：`python scripts/rebuild_history_official.py`（證交所 MI_INDEX＋櫃買 dailyQuotes，可續跑，成交量為股）。舊的 `rebuild_history.py`（Yahoo）不要再用
+- [x] `fetch_twse_daily.py` 日期推算改用真實交易日曆（`_market_calendar`，取不到就不寫 D1）。限制：冷門股沒成交的日子沒有 K 線，用索引對日期仍可能偏移，D1 歷史列只能當參考
+- [ ] D1 清理（未做：本機無 CLOUDFLARE_API_TOKEN，也沒有刪除端點；前端 12/1 起不讀 D1，不影響使用）。要做時：在有權限的環境 `DELETE FROM stock_prices;` → 用 `FULL_SYNC=1` 重灌；可復原性：刪除前先 `wrangler d1 export` 備份。完成後前端才可改回讀 D1
+- [x] 盤中大跌表「外資昨買」改為張
+- [x] twse_daily.json 新增 `chipsDate`，沿用舊籌碼時不標今天
+- [x] email 加「外資(張)」「內部人月增減」與資料日期列
+- [ ] Telegram 推播：待使用者建 bot 並設定 `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID`
 
 ### 修復 CANSLIM C 欄顯示 0
 **優先級**：P0 | **狀態**：待執行

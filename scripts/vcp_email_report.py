@@ -70,7 +70,41 @@ def calc_canslim(vcp, fund):
     return sum(1 for v in [C, A, N, S, L, M] if v is True)
 
 
-def build_table(stocks):
+def load_json(path):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def fmt_lots(shares):
+    """股 → 張，帶正負號與顏色"""
+    if shares is None:
+        return '<span style="color:#94a3b8">—</span>'
+    lots = round(shares / 1000)
+    col = '#16a34a' if lots > 0 else '#dc2626' if lots < 0 else '#64748b'
+    return f'<span style="color:{col}">{lots:+,}張</span>' if lots else '<span style="color:#64748b">0</span>'
+
+
+def fmt_insider(x):
+    """內部人持股月增減（chg 單位：股）"""
+    if not x:
+        return '<span style="color:#94a3b8">—</span>'
+    chg = x.get('chg') or 0
+    if chg == 0:
+        return '<span style="color:#64748b">持平</span>'
+    lots = round(abs(chg) / 1000)
+    amt = f'{lots:,}張' if lots else f'{abs(chg):,}股'
+    pct = x.get('pct')
+    ptxt = f' ({abs(pct):.2f}%)' if pct is not None and abs(pct) >= 0.01 else ''
+    col = '#16a34a' if chg > 0 else '#dc2626'
+    return f'<span style="color:{col}">{"+" if chg > 0 else "-"}{amt}{ptxt}</span>'
+
+
+def build_table(stocks, chips=None, insider=None):
+    chips = chips or {}
+    insider = insider or {}
     if not stocks:
         return '<p style="color:#94a3b8;font-size:13px">（無符合條件股票）</p>'
     rows = []
@@ -91,6 +125,8 @@ def build_table(stocks):
             f'<td style="padding:5px 8px;text-align:center">{badge(v.get("volS","n"), v.get("volL","—"))}</td>'
             f'<td style="padding:5px 8px;text-align:center">{"✅" if v.get("stage2") else "—"}</td>'
             f'<td style="padding:5px 8px;text-align:center">{"✅" if v.get("perfOrd") else "—"}</td>'
+            f'<td style="padding:5px 8px;text-align:right;font-size:12px">{fmt_lots((chips.get(s["code"]) or {}).get("foreignNet"))}</td>'
+            f'<td style="padding:5px 8px;text-align:right;font-size:12px">{fmt_insider(insider.get(s["code"]))}</td>'
             f'</tr>'
         )
     header = (
@@ -105,6 +141,8 @@ def build_table(stocks):
         '<th style="padding:5px 8px">量能</th>'
         '<th style="padding:5px 8px">第二段</th>'
         '<th style="padding:5px 8px">均線序</th>'
+        '<th style="padding:5px 8px">外資(張)</th>'
+        '<th style="padding:5px 8px">內部人月增減</th>'
         '</tr>'
     )
     return (
@@ -269,13 +307,21 @@ def build_html(data):
     # GDR 地雷段落
     daily = load_twse_daily()
     gdr_danger_section = build_gdr_danger_section(daily)
+    insider_map = (load_json('insider_holdings.json').get('data')) or {}
+    tse_d = load_json('stocks_tse.json').get('_price_date', '—')
+    otc_d = load_json('stocks_otc.json').get('_price_date', '—')
+    cd = str(daily.get('chipsDate') or daily.get('date') or '—')
+    chips_d = f'{cd[:4]}-{cd[4:6]}-{cd[6:]}' if cd.isdigit() and len(cd) == 8 else cd
+    ins_d = load_json('insider_holdings.json').get('checked', '—')
+    data_dates = (f'<div style="font-size:11px;color:#64748b;margin:6px 0">資料日期：上市股價 {tse_d}　上櫃股價 {otc_d}'
+                  f'　外資籌碼(T86) {chips_d}　內部人持股檢查 {ins_d}</div>')
 
     sections = ''
     if gdr_danger_section:
         sections += gdr_danger_section
     if filtered:
         sections += (f'<h3 style="color:#dc2626;margin:24px 0 8px">'
-                     f'🔥 VCP候選（VCP≥80 + CANSLIM≥5，共 {len(filtered)} 支）</h3>{build_table(filtered)}')
+                     f'🔥 VCP候選（VCP≥80 + CANSLIM≥5，共 {len(filtered)} 支）</h3>{build_table(filtered, daily.get('chips'), insider_map)}')
     if not sections:
         sections = '<p style="color:#64748b;font-size:14px">今日無符合條件的 VCP 候選</p>'
 
@@ -292,6 +338,7 @@ def build_html(data):
         f'掃描日期：{scan_date} {scan_time}　掃描股數：{total_scanned:,}/{total_stocks:,}'
         f'　VCP候選(原始)：{len(stocks)} 支　報告產生：{report_time}</div></div>'
         f'{staleness_banner(scan_date)}'
+        f'{data_dates}'
         '<div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:6px;'
         'padding:10px 14px;margin:12px 0;font-size:12px;color:#92400e">'
         '⚠️ 僅供研究參考，非投資建議，投資有風險請審慎評估。</div>'

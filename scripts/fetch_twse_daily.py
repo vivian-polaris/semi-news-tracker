@@ -147,8 +147,11 @@ def fetch_bwibbu():
     return bwibbu
 
 # ── 3. Chips (institutional net buy/sell) ─────────────────────────────────────
+_CHIPS_DATE = {'tse': ''}
+
 def fetch_chips():
     chips = {}
+    _CHIPS_DATE['tse'] = ''
     today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
 
     # TSE T86 – try last 5 trading days
@@ -184,6 +187,7 @@ def fetch_chips():
             }
         print(f'  TSE chips ({yyyymmdd}): {len(chips)}')
         if len(chips) > 100:
+            _CHIPS_DATE['tse'] = yyyymmdd
             break
         else:
             chips = {}  # 資料不足，嘗試前一交易日
@@ -874,21 +878,43 @@ def chunked(seq, size):
     for i in range(0, len(seq), size):
         yield seq[i:i+size]
 
+_CAL_CACHE = {}
+
+def _market_calendar(months_back=16):
+    """真實交易日曆：用 2330 的月成交資訊（休市日不會出現），新到舊。取不到回傳 None，不猜"""
+    if 'cal' in _CAL_CACHE:
+        return _CAL_CACHE['cal']
+    today = datetime.date.today()
+    days, ok = set(), 0
+    for k in range(months_back):
+        y, m = today.year, today.month - k
+        while m <= 0:
+            m += 12
+            y -= 1
+        j = get(f'https://www.twse.com.tw/exchangeReport/STOCK_DAY?response=json&date={y}{m:02d}01&stockNo=2330')
+        rows = (j or {}).get('data') if isinstance(j, dict) else None
+        if rows:
+            ok += 1
+            for r in rows:
+                a = r[0].split('/')
+                days.add(datetime.date(int(a[0]) + 1911, int(a[1]), int(a[2])))
+        time.sleep(1.5)
+    cal = sorted(days, reverse=True) if ok >= months_back - 2 else None
+    _CAL_CACHE['cal'] = cal
+    return cal
+
 def infer_recent_market_dates(latest_date, count):
     """
-    Legacy price JSON stores ordered history without per-row dates.
-    For the initial D1 backfill, infer prior trading days by skipping weekends.
+    舊版 JSON 的歷史沒有逐列日期，只能由最新一根往回推。
+    以真實交易日曆（跳過週末與國定假日）推算；日曆取不到就回傳空串列（寧可不寫 D1，也不寫錯位日期）。
     """
-    try:
-        cursor = datetime.datetime.strptime(latest_date, '%Y-%m-%d').date()
-    except Exception:
-        cursor = datetime.date.today()
-    dates = []
-    while len(dates) < count:
-        if cursor.weekday() < 5:
-            dates.append(cursor.strftime('%Y-%m-%d'))
-        cursor -= datetime.timedelta(days=1)
-    return dates
+    cal = _market_calendar()
+    if not cal:
+        print('  [WARN] 取不到交易日曆，略過 D1 歷史日期推算')
+        return []
+    cutoff = datetime.datetime.strptime(latest_date, '%Y-%m-%d').date()
+    dates = [d.strftime('%Y-%m-%d') for d in cal if d <= cutoff]
+    return dates[:count]
 
 def build_price_history_rows(price_map, fallback_latest_date):
     rows = []
@@ -1579,6 +1605,7 @@ def main():
 
     print('\n3. Chips (T86)...')
     chips = fetch_chips()
+    chips_date = _CHIPS_DATE['tse']
 
     # 讀取舊資料，避免 API 暫時失敗時覆蓋掉好的歷史資料
     existing = {}
@@ -1595,6 +1622,8 @@ def main():
         if len(old_chips) > len(chips):
             print(f'  ⚠️ 籌碼資料不足（{len(chips)}筆），保留舊資料（{len(old_chips)}筆）')
             chips = old_chips
+            # 沿用舊籌碼：日期要跟著舊資料走，不能標成今天
+            chips_date = existing.get('chipsDate') or existing.get('date', '')
 
     month_revenue = fetch_month_revenue()
     if len(month_revenue) < 100:
@@ -1901,6 +1930,7 @@ def main():
         'tseStocks':       tse_stocks or [{'code': code, 'name': info['n']} for code, info in tse_prices.items()],
         'otcStocks':       otc_stocks or [{'code': c, 'name': d.get('n', c)} for c, d in otc_prices.items()],
         'chips':           chips,
+        'chipsDate':       chips_date,
         'bwibbu':          bwibbu,
         'monthRevenue':    month_revenue,
         'income':          income,
