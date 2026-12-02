@@ -32,6 +32,7 @@ jobs:
           python-version: "3.11"
 
       - name: Fetch night session
+        continue-on-error: true   # 期交所／Yahoo 暫時異常不要寄失敗信；網頁會顯示舊資料並提示
         run: python scripts/fetch_night_session.py
 
       - name: Commit and push
@@ -57,14 +58,20 @@ jobs:
           PY
           if [ -f /tmp/night_changed ]; then
             git commit -m "data: night session $(date -u +'%Y-%m-%dT%H:%M')"
-            git pull --rebase origin main
-            git push
-            echo "changed=true" >> "$GITHUB_OUTPUT"
+            ok=0
+            for i in 1 2 3; do
+              # 衝突時用本輪（較新）的版本；真的推不上去就放棄本輪，不部署半成品
+              if git pull --rebase -X theirs origin main && git push; then ok=1; break; fi
+              git rebase --abort 2>/dev/null || true
+              echo "push 失敗，第 $i 次重試"; sleep 5
+            done
+            if [ "$ok" = 1 ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "push 一直失敗，略過本輪（下一輪會再更新）"; fi
           fi
 
       # github-actions[bot] 的 push 不會觸發其他 workflow，必須在此直接部署
       - name: Deploy to Cloudflare Pages
         if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true   # Cloudflare 偶發內部錯誤；下一輪排程會再部署
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

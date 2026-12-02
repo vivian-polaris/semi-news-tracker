@@ -59,6 +59,7 @@
 
 | 日期 | 變更 | commit |
 |------|------|--------|
+| 2026-12-03 | 降低排程噪音：刪除 `pages.yml`（repo 沒開 GitHub Pages，6 月起每次 push 都失敗）；news／night_session 排程的抓取與部署步驟加 `continue-on-error`、push 衝突用本輪版本並重試、來源全掛時 `fetch_news.py` 不寫空檔。repo 為公開，Actions 時數不限 | 本次 |
 | 2026-12-03 | 合併重複區塊：關稅/地緣類新聞從「今日重點新聞」移到「地緣政治事件」區塊（`news_daily.json` 新增 `geo`）；刪除黑天鵝的「市場溫度」（改由夜盤解析顯示 VIX／美元台幣）；Fed Watch 維持不動 | 本次 |
 | 2026-12-03 | 新聞自動更新：新增 `news.yml`（06:00–23:30 每 30 分鐘；內容變了才 commit＋部署），網頁開著時每 10 分鐘自動重讀 `news_daily.json`；夜盤排程也改成內容沒變不部署 | 本次 |
 | 2026-12-03 | 新增「夜盤解析」（最上方）：`fetch_night_session.py`＋`night_session.yml` 排程；修正 `fetch_news.py` 在 GitHub（UTC）機器上日期／時間少 8 小時（「今日重點新聞」顯示昨天）的問題，改明確用台北時間 | 本次 |

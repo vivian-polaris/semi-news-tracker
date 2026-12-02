@@ -110,6 +110,9 @@ def main():
         except Exception as e:
             print(f'  [WARN] {cat}: {e}')
     print(f'candidates: {len(items)}')
+    if not items:
+        print('[WARN] 鉅亨網全部取不到，保留舊的 news_daily.json')
+        return
 
     scored = []
     for nid, o in items.items():
