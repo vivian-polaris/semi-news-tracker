@@ -101,8 +101,77 @@ def foreign_net_oi():
     return None, None
 
 
-def analyze(night, day, fnet, fdate=None):
-    """規則式解析：每一條都「數字＋白話意思」，價位直接寫出來。回傳 (偏向, gap, gap_pct, points, scenarios, terms)"""
+def yahoo(sym, rng='5d'):
+    """Yahoo 日線；回傳 {'bars': [(epoch, close)], 'partial': bool}，失敗回傳 None"""
+    try:
+        u = f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?interval=1d&range={rng}'
+        j = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read())
+        r = j['chart']['result'][0]
+        bars = [(t, c) for t, c in zip(r['timestamp'], r['indicators']['quote'][0]['close']) if c]
+        reg = r['meta'].get('currentTradingPeriod', {}).get('regular', {})
+        now = time.time()
+        return {'bars': bars, 'partial': bool(reg and reg.get('start', 0) <= now < reg.get('end', 0))}
+    except Exception:
+        return None
+
+
+def us_overnight(tsmc_close):
+    """美股夜間表現 + 美元/台幣。回傳 (rows, summary, us_date)；全部失敗回傳 (None, None, None)"""
+    spec = [('^SOX', '費城半導體'), ('^IXIC', '那斯達克'), ('^GSPC', 'S&P 500'), ('TSM', '台積電 ADR'), ('NVDA', '輝達'), ('^VIX', 'VIX 恐慌指數')]
+    rows, chg = [], {}
+    us_date, partial = None, False
+    for sym, name in spec:
+        y = yahoo(sym)
+        time.sleep(0.5)
+        if not y or len(y['bars']) < 2:
+            continue
+        (t0, c0), (t1, c1) = y['bars'][-2], y['bars'][-1]
+        pct = (c1 / c0 - 1) * 100
+        chg[sym] = pct
+        d = datetime.datetime.fromtimestamp(t1, datetime.timezone(datetime.timedelta(hours=-5))).strftime('%Y-%m-%d')
+        us_date = max(us_date or d, d)
+        partial = partial or y['partial']
+        if sym == '^SOX':
+            why = '半導體風向，台股電子最直接'
+        elif sym == '^IXIC':
+            why = '科技股氣氛'
+        elif sym == '^GSPC':
+            why = '美股大盤方向'
+        elif sym == 'TSM':
+            ref = tsmc_close * (1 + pct / 100) if tsmc_close else None
+            why = f'2330 參考價約 {ref:,.0f}（昨收 {tsmc_close:,.0f}）' if ref else '台積電開盤的領先指標'
+        elif sym == 'NVDA':
+            why = 'AI 供應鏈領頭羊'
+        else:
+            lv = '平靜' if c1 < 20 else '警戒' if c1 < 25 else '恐慌'
+            why = f'{lv}（<20 平靜、20–25 警戒、>25 恐慌）'
+        rows.append({'k': name, 'fact': f'{c1:,.2f}', 'pct': round(pct, 2), 'why': why, 'inverse': sym == '^VIX'})
+    # 美元/台幣
+    fx = yahoo('TWD=X', '1y')
+    if fx and len(fx['bars']) > 30:
+        vals = [c for _, c in fx['bars']]
+        last, prev = vals[-1], vals[-2]
+        mn, mx = min(vals), max(vals)
+        pos = (last - mn) / (mx - mn) * 100 if mx > mn else 50
+        pct = (last / prev - 1) * 100
+        if pos >= 70:
+            why = '偏高＝台幣弱：外資易匯出，出口股受惠'
+        elif pos <= 30:
+            why = '偏低＝台幣強：外資匯入利大盤，出口股匯損'
+        else:
+            why = '位於區間中段，影響中性'
+        rows.append({'k': '美元/台幣', 'fact': f'{last:.3f}', 'pct': round(pct, 2), 'why': why,
+                     'fxRange': [round(mn, 2), round(mx, 2)], 'fxPos': round(pos), 'fxNote': '升＝台幣貶、跌＝台幣升'})
+    if not chg:
+        return None, None, None
+    keys = [k for k in ('^SOX', '^IXIC', 'TSM') if k in chg]
+    avg = sum(chg[k] for k in keys) / len(keys)
+    bias = '偏多' if avg > 0.5 else '偏空' if avg < -0.5 else '中性'
+    return rows, {'bias': bias, 'avg': round(avg, 2), 'partial': partial}, us_date
+
+
+def analyze(night, day, fnet, fdate=None, us_sum=None):
+    """規則式解析，輸出表格列：每列 {k 項目, fact 事實, why 解釋(短), tone}。回傳 (偏向, gap, gap_pct, rows, levels, summary)"""
     f0 = lambda x: f'{x:,.0f}'
     nc, nh, nl = night['close'], night['high'], night['low']
     dc, dh, dl = day['close'], day['high'], day['low']
@@ -110,76 +179,63 @@ def analyze(night, day, fnet, fdate=None):
     gap_pct = gap / dc * 100
     rng = nh - nl
     pos = (nc - nl) / rng if rng else 0.5
-    amp_pct = rng / dc * 100
     vn, vd = night.get('volNight'), day.get('volDay')
-    vol_ratio = vn / vd if vn and vd else None
+    ratio = vn / vd if vn and vd else None
     up = gap >= 0
+    tone = lambda v: 'up' if v > 0 else 'down' if v < 0 else 'flat'
 
-    pts = []
-    # 1 夜盤收盤 vs 昨天日盤收盤 → 開盤跳空
-    pts.append(f"夜盤收在 {f0(nc)}，比昨天日盤收盤 {f0(dc)} {'高' if up else '低'} {f0(abs(gap))} 點（{gap_pct:+.2f}%）。"
-               f"白話：夜盤是昨天收盤後的延續交易，這個差距通常就是今天日盤開盤會「跳空」的幅度，預期約在 {f0(nc)} 附近開出。")
-    # 2 尾盤位置
-    pos_txt = ('越接近 100% 代表尾盤買盤越強，目前偏強。' if pos >= 0.7 else
-               '越接近 0% 代表尾盤賣壓越重，目前偏弱。' if pos <= 0.3 else '落在中段，多空拉鋸、沒有明顯偏向。')
-    pts.append(f"夜盤最高 {f0(nh)}、最低 {f0(nl)}（來回 {f0(rng)} 點，振幅 {amp_pct:.2f}%），收盤落在這個區間的 {pos * 100:.0f}% 位置。"
-               f"白話：{pos_txt}")
-    # 3 破昨日日盤高低
-    if nl < dl:
-        pts.append(f"夜盤曾跌到 {f0(nl)}，低於昨天日盤最低點 {f0(dl)}；"
-                   + (f"但收盤拉回 {f0(nc)}、站回去了。白話：先殺破低點、再被買回，代表低檔有人承接，是跌不下去的訊號。" if nc > dl
-                      else f"收盤 {f0(nc)} 仍在它下方。白話：跌破後沒能收復，下檔支撐失守，日盤開低後要小心續跌。"))
-    if nh > dh:
-        pts.append(f"夜盤曾漲到 {f0(nh)}，高於昨天日盤最高點 {f0(dh)}；"
-                   + (f"收盤 {f0(nc)} 守在上面。白話：突破後守住，多方氣勢強。" if nc > dh
-                      else f"但收盤回落到 {f0(nc)}。白話：衝上去又被壓回，追價力道不足，開高後小心拉回。"))
-    # 4 量能
-    if vol_ratio is not None:
-        v_txt = ('夜盤參與者比平常多，這次的漲跌方向比較可信。' if vol_ratio >= 0.6 else
-                 '夜盤本來就比日盤冷清，量太小時可能只是少數人的動作，參考性較低。' if vol_ratio < 0.3 else
-                 '量能普通，夜盤方向可以參考，但不要當成定論。')
-        pts.append(f"夜盤成交 {f0(vn)} 口，約為昨天日盤（{f0(vd)} 口）的 {vol_ratio * 100:.0f}%。白話：{v_txt}")
-    # 5 外資期貨淨未平倉
-    if fnet is not None:
-        side = '多' if fnet > 0 else '空'
-        size = '很大' if abs(fnet) >= 50000 else '中等' if abs(fnet) >= 20000 else '不大'
-        pts.append(f"外資台指期貨淨{side}單 {f0(abs(fnet))} 口（資料日 {fdate}）。"
-                   f"白話：外資手上的期貨部位整體押大盤{'上漲' if fnet > 0 else '下跌'}，規模{size}；"
-                   + ('反彈時上方容易有外資空單壓力，漲勢不一定好走。' if fnet < 0 and abs(fnet) >= 20000 else
-                      '下跌時有外資多單撐盤，但仍要看日盤實際表現。' if fnet > 0 and abs(fnet) >= 20000 else '影響有限。'))
-
-    # 情境：價位全部直接寫出來
-    scen = []
     if gap_pct >= 1.0:
         label = '明顯偏多'
-        scen.append(f"預期開高約 {f0(gap)} 點，在 {f0(nc)} 附近開出，留意「跳空缺口」{f0(dc)}–{f0(nc)} 會不會被回補")
     elif gap_pct >= 0.3:
         label = '溫和偏多'
-        scen.append(f"預期小幅開高約 {f0(gap)} 點，在 {f0(nc)} 附近開出")
     elif gap_pct > -0.3:
         label = '中性'
-        scen.append(f"預期在平盤附近（約 {f0(dc)}）開出，方向要等日盤量能與外資買賣超確認")
     elif gap_pct > -1.0:
         label = '溫和偏空'
-        scen.append(f"預期小幅開低約 {f0(abs(gap))} 點，在 {f0(nc)} 附近開出")
     else:
         label = '明顯偏空'
-        scen.append(f"預期開低約 {f0(abs(gap))} 點，在 {f0(nc)} 附近開出，開盤賣壓可能集中")
-    scen.append(f"開盤後看夜盤高低點：站穩 {f0(nh)} 以上＝偏強、有機會續攻；跌破 {f0(nl)}＝偏弱、可能續跌；"
-                f"在 {f0(nl)}–{f0(nh)} 之間＝區間震盪")
-    if abs(gap) >= 1:
-        scen.append((f"開高後若跌回昨天收盤 {f0(dc)} 以下，就是「開高走低」、缺口被補，偏空訊號"
-                     if up else f"開低後若漲回昨天收盤 {f0(dc)} 以上，就是「開低走高」、缺口被補，偏多訊號"))
-    scen.append(f"更外圍的參考：昨天日盤最高 {f0(dh)} 是上檔壓力、最低 {f0(dl)} 是下檔支撐")
-    if pos <= 0.3 and up:
-        scen.append('夜盤雖然收漲，但尾盤明顯回落，開高後要提防漲多拉回')
-    if pos >= 0.7 and not up:
-        scen.append('夜盤雖然收跌，但尾盤翻強，開低後跌幅有機會縮小')
 
-    terms = ('名詞：夜盤＝期貨 15:00 至隔天 05:00 的交易時段；跳空＝開盤價與昨天收盤價之間的缺口；'
-             '淨空單／淨多單＝外資期貨多空部位相抵後剩下的口數（台指期每跳 1 點，1 口賺賠 200 元）；'
-             '口＝期貨的成交單位。')
-    return label, gap, gap_pct, pts, scen, terms
+    rows = [{'k': '夜盤收盤', 'fact': f"{f0(nc)}（{gap:+,.0f} 點／{gap_pct:+.2f}%，對昨日日盤收 {f0(dc)}）",
+             'why': (f'日盤預期{"開高" if up else "開低"}約 {f0(abs(gap))} 點' if abs(gap_pct) >= 0.1 else '日盤預期平開'), 'tone': tone(gap)},
+            {'k': '夜盤高／低', 'fact': f"{f0(nh)} ／ {f0(nl)}（振幅 {rng / dc * 100:.2f}%）", 'why': '開盤後的多空分界', 'tone': 'flat'},
+            {'k': '收盤位置', 'fact': f'落在夜盤區間 {pos * 100:.0f}%',
+             'why': '尾盤偏強（>70% 強）' if pos >= 0.7 else '尾盤偏弱（<30% 弱）' if pos <= 0.3 else '中段，多空拉鋸',
+             'tone': 'up' if pos >= 0.7 else 'down' if pos <= 0.3 else 'flat'}]
+    if nl < dl:
+        rows.append({'k': '對昨日低點', 'fact': f'夜盤低 {f0(nl)} 跌破昨日日盤低 {f0(dl)}' + ('，收盤收復' if nc > dl else '，收盤仍在下'),
+                     'why': '破低被買回，低檔有承接' if nc > dl else '支撐失守，小心續跌', 'tone': 'up' if nc > dl else 'down'})
+    elif nh > dh:
+        rows.append({'k': '對昨日高點', 'fact': f'夜盤高 {f0(nh)} 突破昨日日盤高 {f0(dh)}' + ('，收盤守住' if nc > dh else '，收盤回落'),
+                     'why': '突破守住，多方強' if nc > dh else '衝高被壓回，追價弱', 'tone': 'up' if nc > dh else 'down'})
+    else:
+        rows.append({'k': '對昨日高低', 'fact': f'未突破昨日日盤高 {f0(dh)}／低 {f0(dl)}', 'why': '區間內整理', 'tone': 'flat'})
+    if ratio is not None:
+        rows.append({'k': '夜盤成交量', 'fact': f'{f0(vn)} 口（昨日日盤 {f0(vd)} 口的 {ratio * 100:.0f}%）',
+                     'why': '量大，訊號較可信' if ratio >= 0.6 else '量小，僅供參考' if ratio < 0.3 else '量普通，僅供參考', 'tone': 'flat'})
+    if fnet is not None:
+        size = '很大' if abs(fnet) >= 50000 else '中等' if abs(fnet) >= 20000 else '不大'
+        extra = '；反彈有壓' if fnet < 0 and abs(fnet) >= 20000 else '；下跌有撐' if fnet > 0 and abs(fnet) >= 20000 else ''
+        rows.append({'k': '外資期貨淨部位', 'fact': f"淨{'多' if fnet > 0 else '空'} {f0(abs(fnet))} 口（資料日 {fdate}）",
+                     'why': f"外資偏{'多' if fnet > 0 else '空'}，規模{size}{extra}", 'tone': tone(fnet)})
+
+    # 價位表：由高到低，直接寫出今天要看的價位
+    lv = [(nh, '夜盤高', '站穩＝偏強續攻'), (dh, '昨日日盤高', '上檔壓力'), (nc, '夜盤收', '預期開盤區'),
+          (dc, '昨日日盤收', '開高後跌回＝缺口補、偏空' if up else '開低後漲回＝缺口補、偏多'),
+          (dl, '昨日日盤低', '下檔支撐'), (nl, '夜盤低', '跌破＝偏弱續跌')]
+    levels = [{'k': name, 'fact': f0(price), 'why': note, 'price': price}
+              for price, name, note in sorted(lv, key=lambda x: -x[0])]
+
+    summary = f'夜盤{label}（{gap:+,.0f} 點）'
+    if us_sum:
+        ub = us_sum['bias']
+        summary += f'；美股夜間{ub}（費半／那指／ADR 平均 {us_sum["avg"]:+.2f}%）'
+        if up and ub == '偏空' and gap_pct >= 0.1:
+            summary += ' → 夜盤與美股方向相反，開高後留意電子股拉回'
+        elif (not up) and ub == '偏多' and gap_pct <= -0.1:
+            summary += ' → 夜盤與美股方向相反，開低後有機會收斂'
+        elif (up and ub == '偏多') or ((not up) and ub == '偏空'):
+            summary += ' → 方向一致，訊號較強'
+    return label, gap, gap_pct, rows, levels, summary
 
 
 def main():
@@ -193,8 +249,14 @@ def main():
         print('[WARN] 取不到前一交易日日盤，保留舊檔')
         return 1
     fnet, fdate = foreign_net_oi()
-    label, gap, gap_pct, pts, scen, terms = analyze(night, day, fnet, fdate)
-    # 日盤是否已開出：標示日當天 08:45 之後，這場夜盤的影響已有實際結果可對照
+    tsmc = None
+    try:
+        with open('stocks_tse.json', encoding='utf-8') as f:
+            tsmc = json.load(f)['stocks']['2330']['c'][0]
+    except Exception:
+        pass
+    us_rows, us_sum, us_date = us_overnight(tsmc)
+    label, gap, gap_pct, rows, levels, summary = analyze(night, day, fnet, fdate, us_sum)
     day_actual = None
     if now.date() >= label_day and now.time() >= datetime.time(8, 50):
         r = query(label_day, 0)
@@ -204,25 +266,28 @@ def main():
                           'final': now.time() >= datetime.time(13, 50)}
     out = {
         'generatedAt': now.isoformat(timespec='seconds'),
-        'nightStart': prev_day.strftime('%Y-%m-%d'),   # 夜盤開始的日曆日（前一交易日 15:00）
-        'nightEnd': (prev_day + datetime.timedelta(days=1)).strftime('%Y-%m-%d'),  # 夜盤結束的日曆日（05:00；週五夜盤是週六）
-        'tradingDay': label_day.strftime('%Y-%m-%d'),  # 期交所標示的交易日（這場夜盤影響的日盤）
+        'nightStart': prev_day.strftime('%Y-%m-%d'),
+        'nightEnd': (prev_day + datetime.timedelta(days=1)).strftime('%Y-%m-%d'),
+        'tradingDay': label_day.strftime('%Y-%m-%d'),
         'inProgress': now < datetime.datetime.combine(prev_day + datetime.timedelta(days=1), datetime.time(5, 5), TW),
         'contract': 'TX ' + night['month'],
         'night': night,
         'prevDay': {'date': prev_day.strftime('%Y-%m-%d'), **day},
         'gap': round(gap, 1), 'gapPct': round(gap_pct, 2),
         'foreignNetOI': fnet, 'foreignNetOIDate': fdate,
-        'bias': label, 'points': pts, 'scenarios': scen, 'terms': terms,
+        'bias': label, 'summary': summary,
+        'rows': rows, 'levels': levels,
+        'us': us_rows, 'usSummary': us_sum, 'usDate': us_date,
         'dayActual': day_actual,
-        'disclaimer': '依規則推算的情境參考，非投資建議；夜盤量能較日盤小，訊號可能被日盤推翻。',
+        'terms': '夜盤＝期貨 15:00–隔日 05:00；跳空＝開盤與昨收的缺口；淨空單＝外資期貨多空相抵後的空方口數；口＝期貨成交單位',
+        'disclaimer': '規則式情境參考，非投資建議；夜盤量較日盤小，可能被日盤推翻。',
     }
     tmp = OUT + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     os.replace(tmp, OUT)
     print(f'night_session.json：夜盤 {out["nightStart"]}→{out["nightEnd"]} 收 {night["close"]:.0f}，'
-          f'較日盤收 {gap:+.0f}（{gap_pct:+.2f}%），{label}；外資淨OI={fnet}；日盤實際={"有" if day_actual else "無"}')
+          f'較日盤收 {gap:+.0f}（{gap_pct:+.2f}%），{label}；美股列數={len(us_rows or [])}；日盤實際={"有" if day_actual else "無"}')
     return 0
 
 

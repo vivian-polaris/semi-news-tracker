@@ -33,7 +33,8 @@
 ### 2026-12-03 夜盤解析
 - [x] 最上方新增夜盤解析（期交所台指期夜盤＋對日盤情境）；排程 `night_session.yml`
 - [ ] 觀察：GitHub 機器能否連到期交所網頁（首次排程後看 Actions 結果）；若被擋改走備援來源
-- [ ] 可擴充：美股夜間表現（SOX／NASDAQ／台積電 ADR）、台指選擇權 Put/Call；現況只用台指期本身與外資期貨 OI
+- [x] 美股夜間表現（費半、那指、S&P、台積電 ADR、輝達、VIX）與美元/台幣已加入
+- [ ] 可擴充：台指選擇權 Put/Call；Yahoo 若被 GitHub 機器擋，需備援來源（Stooq 有機器驗證、FRED 逾時，皆不可用）
 
 ### 2026-12-01 價格資料事故後續（12/2 夜間處理）
 - [x] 抽驗：Yahoo 重建的歷史越舊越錯（約 120 天前上市 12%、上櫃 20% 與官方不符）。改用官方逐日全市場資料重建：`python scripts/rebuild_history_official.py`（證交所 MI_INDEX＋櫃買 dailyQuotes，可續跑，成交量為股）。舊的 `rebuild_history.py`（Yahoo）不要再用
