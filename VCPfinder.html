@@ -565,6 +565,20 @@ footer a:hover{text-decoration:underline}
   <p>台股動能精選 <span class="subtitle-badge">VCP · Stage 2</span></p>
 </header>
 
+<!-- ── 夜盤解析（資料：night_session.json，由 scripts/fetch_night_session.py 產生）── -->
+<div id="nightWrap" class="lcard" style="margin:10px 0 12px;padding:12px 16px;border:1.5px solid var(--purple);display:none">
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+    <span style="font-size:.75rem;font-weight:800;color:var(--purple);letter-spacing:.06em">🌙 夜盤解析</span>
+    <span id="nightTitle" style="font-size:.66rem;color:var(--text2)"></span>
+    <span id="nightBias" style="font-size:.66rem;font-weight:800;padding:1px 8px;border-radius:8px"></span>
+  </div>
+  <div id="nightStale" style="display:none;font-size:.68rem;color:#fbbf24;margin-bottom:6px"></div>
+  <div id="nightNums" style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.78rem;margin-bottom:6px"></div>
+  <div id="nightBody" style="font-size:.72rem;line-height:1.7"></div>
+  <div id="nightActual" style="font-size:.72rem;margin-top:6px"></div>
+  <div id="nightFoot" style="font-size:.6rem;color:var(--text2);margin-top:6px;line-height:1.5"></div>
+</div>
+
 <!-- ── BTC／監控面板 ── -->
 <div id="sentimentPanel" style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:12px 16px;margin:10px 0 12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
   <!-- BTC Widget -->
@@ -6673,6 +6687,42 @@ async function loadNews(){
   }catch(_){}
 }
 window.addEventListener('load',()=>setTimeout(loadNews,1500));
+// 夜盤解析（讀 ./night_session.json；全部欄位都是數字或本站規則產生的文字，仍一律跳脫）
+async function loadNight(){
+  try{
+    const r=await fetchTO('./night_session.json?_='+Date.now(),8000); if(!r.ok)return;
+    const d=await r.json(); if(!d||!d.night||!d.prevDay)return;
+    const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const n=d.night,pd=d.prevDay;
+    const up='#f87171',dn='#34d399';                       // 台股慣例：紅漲綠跌
+    const col=v=>v>0?up:v<0?dn:'#9ca3af';
+    const sg=v=>(v>0?'+':'')+(Math.round(v*10)/10);
+    const md=s=>String(s).slice(5).replace('-','/');
+    document.getElementById('nightTitle').textContent=md(d.nightStart)+' 夜盤（'+md(d.nightStart)+' 15:00 → '+md(d.nightEnd)+' 05:00）'+(d.inProgress?'・進行中':'')+'・影響 '+md(d.tradingDay||d.nightEnd)+' 日盤・'+d.contract;
+    const bc=d.gapPct>=0.3?up:d.gapPct<=-0.3?dn:'#9ca3af';
+    const b=document.getElementById('nightBias');b.textContent='對日盤：'+d.bias;b.style.color=bc;b.style.border='1px solid '+bc;
+    document.getElementById('nightNums').innerHTML=[
+      ['夜盤收',n.close.toLocaleString(),col(d.gap)],
+      ['較前日日盤收('+md(pd.date)+' '+pd.close.toLocaleString()+')',sg(d.gap)+' 點 ('+(d.gapPct>0?'+':'')+d.gapPct+'%)',col(d.gap)],
+      ['夜盤高/低',n.high.toLocaleString()+' / '+n.low.toLocaleString(),'var(--text)'],
+      ['夜盤量',(n.volNight||0).toLocaleString()+' 口','var(--text)'],
+      ['外資台指期淨OI'+(d.foreignNetOIDate?'('+md(d.foreignNetOIDate)+')':''),d.foreignNetOI==null?'—':(d.foreignNetOI>0?'+':'')+d.foreignNetOI.toLocaleString()+' 口',d.foreignNetOI==null?'var(--text2)':col(d.foreignNetOI)]
+    ].map(x=>'<span><span style="color:var(--text2);font-size:.64rem">'+esc(x[0])+'</span> <b style="color:'+x[2]+'">'+esc(x[1])+'</b></span>').join('');
+    document.getElementById('nightBody').innerHTML=
+      '<div style="font-weight:700;margin-bottom:2px">夜盤表現</div><ul style="margin:0 0 6px 16px;padding:0">'+(d.points||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
+      +'<div style="font-weight:700;margin-bottom:2px">對今日日盤的可能影響（情境，不是預測）</div><ul style="margin:0 0 0 16px;padding:0">'+(d.scenarios||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+    const a=d.dayActual;
+    document.getElementById('nightActual').innerHTML=a?('<b>今日日盤實際'+(a.final?'':'（進行中）')+'：</b>開 '+a.open.toLocaleString()+'（較昨收 <span style="color:'+col(a.openGap)+'">'+sg(a.openGap)+'</span>）・高 '+a.high.toLocaleString()+'・低 '+a.low.toLocaleString()+'・'+(a.final?'收 ':'現 ')+a.close.toLocaleString()+'（較昨收 <span style="color:'+col(a.close-pd.close)+'">'+sg(a.close-pd.close)+'</span>）'):'';
+    document.getElementById('nightFoot').textContent=(d.disclaimer||'')+' 來源：臺灣期貨交易所；更新：'+String(d.generatedAt||'').replace('T',' ').slice(0,16);
+    // 資料是否為最新一場夜盤：台北時間今天（或下一個交易日）應 ≥ nightEnd
+    const tw=new Date(Date.now()+8*3600e3), today=tw.toISOString().slice(0,10), hr=tw.getUTCHours();
+    const st=document.getElementById('nightStale');
+    const dow=tw.getUTCDay();   // 週一至週五的 05:30 後，標示日應該等於今天；否則代表最新一場夜盤還沒更新
+    if((d.tradingDay||d.nightEnd)<today && dow>=1 && dow<=5 && (hr>5||(hr===5&&tw.getUTCMinutes()>=30))){ st.textContent='⚠️ 這是 '+md(d.nightStart)+' 的夜盤；最新一場尚未更新（夜盤約 05:00 結束，排程會在早上更新）'; st.style.display='block'; }
+    document.getElementById('nightWrap').style.display='block';
+  }catch(_){}
+}
+window.addEventListener('load',()=>setTimeout(loadNight,300));
 function _udEtfCell(code){
   const td=(t,tip)=>'<td colspan="2" style="white-space:nowrap;font-size:.72rem"'+(tip?' title="'+tip+'"':'')+'>'+t+'</td>';
   const gray=t=>'<span style="color:var(--text2)">'+t+'</span>';

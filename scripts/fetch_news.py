@@ -10,9 +10,16 @@ fetch_news.py — 抓鉅亨網（cnyes）新聞，只挑「最重要、可能影
 
 用法：python scripts/fetch_news.py [--out news_daily.json] [--top 5] [--hours 36]
 """
-import argparse, json, re, time
+import argparse, datetime, json, re, time
 from difflib import SequenceMatcher
 from pathlib import Path
+
+# GitHub Actions 機器是 UTC：日期與時間一律明確轉成台北時間，不能用機器本地時間
+TW = datetime.timezone(datetime.timedelta(hours=8))
+
+
+def tw(ts, fmt):
+    return datetime.datetime.fromtimestamp(ts, TW).strftime(fmt)
 
 import requests
 
@@ -135,11 +142,11 @@ def main():
             break
 
     out = {
-        'generated': time.strftime('%Y-%m-%d %H:%M', time.localtime(now)),
+        'generated': tw(now, '%Y-%m-%d %H:%M'),
         'note': '新聞無法可靠預測股市；僅列有明確日期的總經事件與已在驅動資金的政策／產業訊號',
         'items': [{
             'id': s['nid'], 'title': s['title'],
-            'time': time.strftime('%m/%d %H:%M', time.localtime(s['it']['publishAt'])),
+            'time': tw(s['it']['publishAt'], '%m/%d %H:%M'),
             'tags': [h[0] for h in s['hit']][:3], 'why': s['hit'][0][2],
             'codes': codes_of(s['it'])[:4], 'score': s['score'],
             # 事件日期已知（可提前準備），但結果無法預測

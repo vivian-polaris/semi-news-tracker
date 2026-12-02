@@ -1,0 +1,53 @@
+name: Night Session (台指期夜盤解析)
+
+on:
+  schedule:
+    # 夜盤 15:00–05:00（台北）。收盤後多跑幾次以取得完整資料；日盤開出後補上「實際結果」
+    - cron: "20 21 * * *"   # 05:20 TW 夜盤剛收
+    - cron: "40 22 * * *"   # 06:40 TW
+    - cron: "5 0 * * *"     # 08:05 TW 開盤前最後更新
+    - cron: "55 0 * * *"    # 08:55 TW 日盤開出後補實際開盤
+    - cron: "0 6 * * *"     # 14:00 TW 日盤收盤後補實際結果
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+concurrency:
+  group: night-session
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  night:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch night session
+        run: python scripts/fetch_night_session.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add night_session.json
+          git diff --staged --quiet && echo "no change" && exit 0
+          git commit -m "data: night session $(date -u +'%Y-%m-%dT%H:%M')"
+          git pull --rebase origin main
+          git push
+
+      # github-actions[bot] 的 push 不會觸發其他 workflow，必須在此直接部署
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy . --project-name vivian-vcpfinder --branch main --commit-dirty=true --commit-message="night session deploy $(date -u +'%Y-%m-%dT%H:%M')"

@@ -130,6 +130,14 @@ GitHub Actions（自動排程）
 - 負責人事件須「本人是主角」（`boss_is_subject`）；`gov` 類排除地方治安案件（有聯邦機關/總部搜索字樣除外）；`update` 會依現行規則清掉帳本舊訊號
 - 回測：`fetch` / `backtest`（2025-01～2026-11）。原規則紅燈推播 7 次；2026-12-01 收緊後 1 次（輝達，事件見報後才亮）。規則依同一批誤報調整，漏報率未量測，仍標「試用版」
 
+### 13. 夜盤解析 `scripts/fetch_night_session.py`（VCPfinder.html 最上方 `#nightWrap`）
+- 來源：期交所「期貨每日交易行情表」網頁（`/cht/3/futDailyMarketReport`，POST；盤後 `marketCode=1`、一般 `marketCode=0`），台指期 TX 近月；外資台指期淨未平倉取開放資料（`MarketDataOfMajorInstitutionalTradersDetailsOfFuturesContractsBytheDate`，常落後一個交易日，欄位 `foreignNetOIDate` 標示）
+- 期交所標示：夜盤（前一交易日 15:00 → 05:00）掛在**次一交易日**名下。例：查詢日 12/03 的盤後＝12/02 夜盤；週五夜盤掛在下週一
+- 輸出 `night_session.json`：`nightStart`（夜盤開始日）、`nightEnd`（結束日曆日）、`tradingDay`（影響的日盤）、`night`/`prevDay` OHLC 與量（口）、`gap`/`gapPct`（夜盤收 − 前日日盤收）、`bias`、`points`、`scenarios`、`dayActual`（日盤開出後補）、`inProgress`
+- 解析為規則式（跳空幅度、尾盤位置、破前日高低、量比、外資淨 OI），結論只寫成情境，不寫買賣建議
+- 排程：`.github/workflows/night_session.yml`（05:20、06:40、08:05、08:55、14:00 台北時間），自行 commit 並部署
+- 網頁解析以整列文字切詞：日盤列 17 欄（含盤後/一般/合計量、結算價、未沖銷），夜盤單獨一列欄位較少
+
 ## 資料結構
 
 ### twse_daily.json
