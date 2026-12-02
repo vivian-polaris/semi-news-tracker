@@ -35,17 +35,36 @@ jobs:
         run: python scripts/fetch_night_session.py
 
       - name: Commit and push
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add night_session.json
-          git diff --staged --quiet && echo "no change" && exit 0
-          git commit -m "data: night session $(date -u +'%Y-%m-%dT%H:%M')"
-          git pull --rebase origin main
-          git push
+          # generatedAt 每次都不同，只比較實質內容；沒變就不 commit、不部署
+          python - <<'PY'
+          import json, subprocess, sys
+          new = json.load(open('night_session.json', encoding='utf-8'))
+          try:
+              old = json.loads(subprocess.run(['git', 'show', 'HEAD:night_session.json'], capture_output=True, check=True).stdout.decode('utf-8'))
+          except Exception:
+              old = {}
+          for d in (new, old):
+              d.pop('generatedAt', None)
+          if new == old:
+              print('夜盤內容沒有變化，略過')
+              sys.exit(0)
+          open('/tmp/night_changed', 'w').write('1')
+          PY
+          if [ -f /tmp/night_changed ]; then
+            git commit -m "data: night session $(date -u +'%Y-%m-%dT%H:%M')"
+            git pull --rebase origin main
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
       # github-actions[bot] 的 push 不會觸發其他 workflow，必須在此直接部署
       - name: Deploy to Cloudflare Pages
+        if: steps.commit.outputs.changed == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

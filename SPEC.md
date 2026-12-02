@@ -117,6 +117,7 @@ GitHub Actions（自動排程）
 - 巴菲特資料：`scan_vcp.py --buffett` 分析 VCP≥75 前 120 檔＋除息個股＋爛股警示個股（`watch_items`）；Yahoo 回空值時沿用上次有資料的紀錄（`merge_previous`，紀錄含 `asOf`）。不在清單的股票顯示「未分析」
 
 ### 10. 今日重點新聞多空判斷
+- 更新：`.github/workflows/news.yml` 每 30 分鐘（台北 06:00–23:30）跑 `scripts/fetch_news.py`，前五則（id＋多空）有變才 commit 並部署；前端每 10 分鐘重讀 `news_daily.json`。時間一律用台北時區（GitHub 機器是 UTC）
 - `fetch_news.py` `stance_of(title)`：標題關鍵字規則（不呼叫 AI），輸出 `stance`（看多/看空/多空互見/中性）與 `stanceWhy`
 
 ### 11. 地緣政治事件解讀與通用排序

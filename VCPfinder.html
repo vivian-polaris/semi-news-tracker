@@ -6689,7 +6689,7 @@ function _udBuffettCell(code){
 // 今日重點新聞（讀 ./news_daily.json；標題為外部資料，一律跳脫；連結只用數字 id 組成）
 async function loadNews(){
   try{
-    const r=await fetchTO('./news_daily.json',8000); if(!r.ok)return;
+    const r=await fetchTO('./news_daily.json?_='+Date.now(),8000); if(!r.ok)return;
     const d=await r.json(); const items=(d&&d.items)||[]; if(!items.length)return;
     const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     document.getElementById('newsBody').innerHTML=items.slice(0,5).map(i=>{
@@ -6710,6 +6710,7 @@ async function loadNews(){
   }catch(_){}
 }
 window.addEventListener('load',()=>setTimeout(loadNews,1500));
+setInterval(loadNews,10*60*1000);   // 排程每 30 分鐘更新新聞；網頁開著時每 10 分鐘自動重讀，不用手動重新整理
 // 夜盤解析（讀 ./night_session.json；表格兩欄：事實｜解釋；文字一律跳脫）
 async function loadNight(){
   try{

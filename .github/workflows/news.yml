@@ -1,0 +1,72 @@
+name: News (今日重點新聞)
+
+on:
+  schedule:
+    # 每 30 分鐘一次，台北 06:00–23:30（UTC 22:00–15:30）；GitHub 排程偶爾延遲或跳過，所以排密一點
+    - cron: "0,30 22,23 * * *"     # 06:00–07:30 TW
+    - cron: "0,30 0-15 * * *"      # 08:00–23:30 TW
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+concurrency:
+  group: news
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Fetch news
+        run: python scripts/fetch_news.py
+
+      # 新聞內容沒變就不 commit、不部署（內容未變時只有 generated 時間不同，不值得部署）
+      - name: Commit and push if changed
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import json, subprocess, sys
+          new = json.load(open('news_daily.json', encoding='utf-8'))
+          try:
+              old = json.loads(subprocess.run(['git', 'show', 'HEAD:news_daily.json'], capture_output=True, check=True).stdout.decode('utf-8'))
+          except Exception:
+              old = {}
+          key = lambda d: [(i.get('id'), i.get('stance')) for i in d.get('items', [])]
+          if key(new) == key(old):
+              print('新聞沒有變化，略過')
+              subprocess.run(['git', 'checkout', 'news_daily.json'])
+              sys.exit(0)
+          open('/tmp/news_changed', 'w').write('1')
+          PY
+          if [ -f /tmp/news_changed ]; then
+            git add news_daily.json
+            git commit -m "data: news $(date -u +'%Y-%m-%dT%H:%M')"
+            git pull --rebase origin main
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # github-actions[bot] 的 push 不會觸發其他 workflow，必須在此直接部署
+      - name: Deploy to Cloudflare Pages
+        if: steps.commit.outputs.changed == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy . --project-name vivian-vcpfinder --branch main --commit-dirty=true --commit-message="news deploy $(date -u +'%Y-%m-%dT%H:%M')"
