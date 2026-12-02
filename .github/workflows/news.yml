@@ -47,7 +47,7 @@ jobs:
               old = json.loads(subprocess.run(['git', 'show', 'HEAD:news_daily.json'], capture_output=True, check=True).stdout.decode('utf-8'))
           except Exception:
               old = {}
-          key = lambda d: [(i.get('id'), i.get('stance')) for i in d.get('items', [])]
+          key = lambda d: [(i.get('id'), i.get('stance')) for i in d.get('items', []) + d.get('geo', [])]
           if key(new) == key(old):
               print('新聞沒有變化，略過')
               subprocess.run(['git', 'checkout', 'news_daily.json'])

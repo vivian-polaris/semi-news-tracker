@@ -133,18 +133,22 @@ def main():
         s['score'] = s['base'] + min(dup, 3) + (1 if codes_of(s['it']) else 0) + (1 if age_h <= 12 else 0)
 
     scored.sort(key=lambda s: (-s['score'], -s['it']['publishAt']))
-    picked = []
+    # 「關稅/地緣」類另放一個清單（網頁顯示在「地緣政治事件」區塊），避免同一件事在兩個地方各出現一次
+    GEO_MAX = 3
+    picked, geo = [], []
     for s in scored:                                  # 去除重複主題，保留分數最高者
-        if any(len(s['kw'] & p['kw']) >= 2 or SequenceMatcher(None, s['title'], p['title']).ratio() > 0.55 for p in picked):
+        if any(len(s['kw'] & p['kw']) >= 2 or SequenceMatcher(None, s['title'], p['title']).ratio() > 0.55 for p in picked + geo):
             continue
-        picked.append(s)
-        if len(picked) >= a.top:
+        is_geo = s['hit'][0][0] == '關稅/地緣'
+        bucket, limit = (geo, GEO_MAX) if is_geo else (picked, a.top)
+        if len(bucket) >= limit:
+            continue
+        bucket.append(s)
+        if len(picked) >= a.top and len(geo) >= GEO_MAX:
             break
 
-    out = {
-        'generated': tw(now, '%Y-%m-%d %H:%M'),
-        'note': '新聞無法可靠預測股市；僅列有明確日期的總經事件與已在驅動資金的政策／產業訊號',
-        'items': [{
+    def fmt(s):
+        return {
             'id': s['nid'], 'title': s['title'],
             'time': tw(s['it']['publishAt'], '%m/%d %H:%M'),
             'tags': [h[0] for h in s['hit']][:3], 'why': s['hit'][0][2],
@@ -152,12 +156,20 @@ def main():
             # 事件日期已知（可提前準備），但結果無法預測
             'scheduled': bool(re.search(r'本週|下週|將公布|將於|聽證會|法說|財報|FOMC|決議|登場|前瞻', s['title'])),
             **dict(zip(('stance', 'stanceWhy'), stance_of(s['title']))),
-        } for s in picked],
+        }
+
+    out = {
+        'generated': tw(now, '%Y-%m-%d %H:%M'),
+        'note': '新聞無法可靠預測股市；僅列有明確日期的總經事件與已在驅動資金的政策／產業訊號',
+        'items': [fmt(s) for s in picked],
+        'geo': [fmt(s) for s in geo],
     }
     Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
-    print(f'wrote {a.out}: {len(out["items"])} items')
+    print(f'wrote {a.out}: {len(out["items"])} items + {len(out["geo"])} geo')
     for i in out['items']:
         print(' ', i['score'], i['time'], i['tags'], i['title'][:40])
+    for i in out['geo']:
+        print('  [geo]', i['score'], i['time'], i['tags'], i['title'][:40])
 
 
 if __name__ == '__main__':

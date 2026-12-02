@@ -118,6 +118,8 @@ GitHub Actions（自動排程）
 
 ### 10. 今日重點新聞多空判斷
 - 更新：`.github/workflows/news.yml` 每 30 分鐘（台北 06:00–23:30）跑 `scripts/fetch_news.py`，前五則（id＋多空）有變才 commit 並部署；前端每 10 分鐘重讀 `news_daily.json`。時間一律用台北時區（GitHub 機器是 UTC）
+- 分流：`news_daily.json` 的 `items`＝一般重點（≤5，總經／資金／產業），`geo`＝主要類別為「關稅/地緣」者（≤3）。前端把 `geo` 顯示在「地緣政治事件」區塊（`#geoCnyes`），`items` 顯示在「今日重點新聞」，兩邊不重複；兩份清單互相去重（同主題只留分數最高者）
+- 「黑天鵝警告」不再顯示「市場溫度」（VIX／美元台幣已在夜盤解析顯示；`black_swan.json` 仍保留 `market` 欄位但前端不用）
 - `fetch_news.py` `stance_of(title)`：標題關鍵字規則（不呼叫 AI），輸出 `stance`（看多/看空/多空互見/中性）與 `stanceWhy`
 
 ### 11. 地緣政治事件解讀與通用排序

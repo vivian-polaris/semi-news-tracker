@@ -698,12 +698,6 @@ footer a:hover{text-decoration:underline}
     out+=h('關稅與貿易：已公告日期')+(cal.length?table(['日期','倒數天數','事件','影響族群','來源'],cal.map(e=>[esc(e.date),days(e.date)+' 天',esc(e.title)+(e.confirmed?'':' <span style="color:#fbbf24">（待官方確認）</span>'),esc(e.impact),/^https:\/\//.test(e.source||'')?'<a href="'+esc(e.source)+'" target="_blank" rel="noopener" style="color:var(--purple)">查看</a>':'—'])):'<div>目前沒有登錄的日期</div>');
     const tn=d.tariffNews||[];
     out+=h('關稅與貿易：近 3 天突發消息（無法事前警告）')+(tn.length?tn.map(x=>'<div style="margin-bottom:3px"><span style="color:var(--text2)">'+esc(x.d.slice(5))+'</span> '+link(x.t)+(x.sectors.length?' <span style="color:#fb923c">留意：'+x.sectors.map(esc).join('、')+'</span>':'')+'</div>').join(''):'<div>沒有偵測到多家媒體報導的新動作</div>');
-    const m=d.market||{};
-    const parts=[];
-    if(m.vix)parts.push('美股恐慌指數 VIX '+m.vix.v+'（5 日 '+(m.vix.chg5>0?'+':'')+m.vix.chg5+'%'+(m.vix.v>=25?'，<b style="color:#f87171">偏高</b>':'')+'）');
-    if(m.twd)parts.push('美元/台幣 '+m.twd.v+'（5 日 '+(m.twd.chg5>0?'台幣貶 ':'台幣升 ')+Math.abs(m.twd.chg5)+'%）');
-    if(m.foreign)parts.push('外資當日合計 '+(m.foreign.lots>0?'買超 ':'賣超 ')+Math.abs(m.foreign.lots).toLocaleString()+' 張');
-    out+=h('市場溫度（看市場是否脆弱，不能預測消息）')+'<div>'+(parts.join('　·　')||'暫無資料')+'</div>';
     document.getElementById('swanBody').innerHTML=out;
     document.getElementById('swanWrap').style.display='block';
   }
@@ -718,7 +712,7 @@ footer a:hover{text-decoration:underline}
     <span id="newsTime" style="font-size:.6rem;color:var(--text2)"></span>
   </div>
   <div id="newsBody" style="font-size:.76rem"></div>
-  <div style="font-size:.6rem;color:var(--text2);margin-top:6px;line-height:1.5">新聞無法預測股市。🗓 預定事件＝日期已知可提前準備，但結果無法預測；只列重要的 5 則以內，來源：鉅亨網。</div>
+  <div style="font-size:.6rem;color:var(--text2);margin-top:6px;line-height:1.5">新聞無法預測股市；關稅／地緣類新聞已移到「地緣政治事件」區塊。🗓 預定事件＝日期已知可提前準備，但結果無法預測；只列重要的 5 則以內，來源：鉅亨網。</div>
 </div>
 
 <!-- ── 巴菲特護城河 + 十年持有收益率（資料：buffett_daily.json，由 scripts/buffett_yoc.py 產生）── -->
@@ -783,6 +777,7 @@ footer a:hover{text-decoration:underline}
         </span>
       </div>
       <div id="geoAIBody" style="font-size:.78rem;line-height:1.75;color:var(--text);min-height:40px;white-space:pre-wrap">偵測中...</div>
+      <div id="geoCnyes" style="display:none;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:.76rem"></div>
       <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <span style="font-size:.6rem;color:var(--text2)">手動覆蓋：</span>
         <button class="geo-btn" id="geoBtnYes" onclick="setGeoStatus('yes')">✅ 有事件</button>
@@ -6687,24 +6682,34 @@ function _udBuffettCell(code){
 //  ③ 價格報酬：近一年價格漲幅 ≥ 0（高股息 ETF 若價格長期下跌＝配息吃到本金，配得多不代表賺得多）
 //  ④ 流動性：20 日均量 ≥ 1,000 張　⑤ 波動：近 60 日年化波動 < 30%
 // 今日重點新聞（讀 ./news_daily.json；標題為外部資料，一律跳脫；連結只用數字 id 組成）
+// items＝一般重點（總經、資金、產業）；geo＝關稅/地緣類，顯示在「地緣政治事件」區塊，避免同一件事出現兩次
+function newsItemHtml(i){
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const id=String(i.id).replace(/\D/g,'');
+  const tags=(i.tags||[]).map(t=>'<span style="font-size:.58rem;background:var(--tag);color:var(--purple);padding:1px 6px;border-radius:6px;margin-right:3px">'+esc(t)+'</span>').join('');
+  const sch=i.scheduled?'<span style="font-size:.58rem;background:rgba(245,158,11,.18);color:#f59e0b;padding:1px 6px;border-radius:6px;margin-right:3px">🗓 預定事件</span>':'';
+  const codes=(i.codes||[]).length?' <span style="color:var(--text2);font-size:.62rem">相關：'+i.codes.map(esc).join('、')+'</span>':'';
+  // 多空判斷（scripts/fetch_news.py 依標題關鍵字規則產生）
+  const sc={'看多':['📈','#34d399'],'看空':['📉','#f87171'],'多空互見':['⚖️','#fbbf24'],'中性':['➖','#9ca3af']}[i.stance];
+  const st=sc?'<span style="font-size:.62rem;font-weight:800;color:'+sc[1]+';border:1px solid '+sc[1]+';padding:0 6px;border-radius:6px;margin-right:4px">'+sc[0]+' '+esc(i.stance)+'</span>':'';
+  const stWhy=sc?'<div style="font-size:.66rem;color:'+sc[1]+';margin-top:2px">解讀：'+esc(i.stanceWhy)+'</div>':'';
+  return '<div style="padding:6px 0;border-bottom:1px solid var(--border)">'+st+sch+tags
+    +'<a href="https://news.cnyes.com/news/id/'+id+'" target="_blank" rel="noopener" style="color:var(--text);font-weight:700;text-decoration:none">'+esc(i.title)+'</a>'
+    +stWhy+'<div style="font-size:.64rem;color:var(--text2);margin-top:2px">'+esc(i.time)+' · '+esc(i.why)+codes+'</div></div>';
+}
 async function loadNews(){
   try{
     const r=await fetchTO('./news_daily.json?_='+Date.now(),8000); if(!r.ok)return;
-    const d=await r.json(); const items=(d&&d.items)||[]; if(!items.length)return;
-    const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    document.getElementById('newsBody').innerHTML=items.slice(0,5).map(i=>{
-      const id=String(i.id).replace(/\D/g,'');
-      const tags=(i.tags||[]).map(t=>'<span style="font-size:.58rem;background:var(--tag);color:var(--purple);padding:1px 6px;border-radius:6px;margin-right:3px">'+esc(t)+'</span>').join('');
-      const sch=i.scheduled?'<span style="font-size:.58rem;background:rgba(245,158,11,.18);color:#f59e0b;padding:1px 6px;border-radius:6px;margin-right:3px">🗓 預定事件</span>':'';
-      const codes=(i.codes||[]).length?' <span style="color:var(--text2);font-size:.62rem">相關：'+i.codes.map(esc).join('、')+'</span>':'';
-      // 多空判斷（scripts/fetch_news.py 依標題關鍵字規則產生）
-      const sc={'看多':['📈','#34d399'],'看空':['📉','#f87171'],'多空互見':['⚖️','#fbbf24'],'中性':['➖','#9ca3af']}[i.stance];
-      const st=sc?'<span style="font-size:.62rem;font-weight:800;color:'+sc[1]+';border:1px solid '+sc[1]+';padding:0 6px;border-radius:6px;margin-right:4px">'+sc[0]+' '+esc(i.stance)+'</span>':'';
-      const stWhy=sc?'<div style="font-size:.66rem;color:'+sc[1]+';margin-top:2px">解讀：'+esc(i.stanceWhy)+'</div>':'';
-      return '<div style="padding:6px 0;border-bottom:1px solid var(--border)">'+st+sch+tags
-        +'<a href="https://news.cnyes.com/news/id/'+id+'" target="_blank" rel="noopener" style="color:var(--text);font-weight:700;text-decoration:none">'+esc(i.title)+'</a>'
-        +stWhy+'<div style="font-size:.64rem;color:var(--text2);margin-top:2px">'+esc(i.time)+' · '+esc(i.why)+codes+'</div></div>';
-    }).join('');
+    const d=await r.json(); const items=(d&&d.items)||[], geo=(d&&d.geo)||[];
+    const gEl=document.getElementById('geoCnyes');
+    if(gEl){
+      if(geo.length){
+        gEl.innerHTML='<div style="font-size:.62rem;font-weight:700;color:#60a5fa;margin-bottom:2px">📰 鉅亨網：關稅／地緣重點</div>'+geo.slice(0,3).map(newsItemHtml).join('');
+        gEl.style.display='block';
+      }else gEl.style.display='none';
+    }
+    if(!items.length)return;
+    document.getElementById('newsBody').innerHTML=items.slice(0,5).map(newsItemHtml).join('');
     document.getElementById('newsTime').textContent='更新：'+(d.generated||'')+'・多空為標題關鍵字判斷，僅供參考';
     document.getElementById('newsWrap').style.display='block';
   }catch(_){}
