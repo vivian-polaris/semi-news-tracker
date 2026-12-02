@@ -575,6 +575,11 @@ footer a:hover{text-decoration:underline}
   #nightWrap .nk{font-size:.6rem;color:var(--text2);display:block}
   #nightWrap .nsec{font-size:.68rem;font-weight:800;color:var(--purple);margin:10px 0 4px}
   #nightWrap .nbar{height:5px;border-radius:3px;margin-top:3px}
+  #nightWrap th::after,#nightWrap th::before{content:none!important;display:none!important}
+  #nightWrap details>summary{cursor:pointer;list-style:none}
+  #nightWrap details>summary::-webkit-details-marker{display:none}
+  #nightWrap details>summary::after{content:'▾';margin-left:6px;color:var(--text2)}
+  #nightWrap details[open]>summary::after{content:'▴'}
 </style>
 <div id="nightWrap" class="lcard" style="margin:10px 0 12px;padding:12px 16px;border:1.5px solid var(--purple);display:none">
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -594,8 +599,10 @@ footer a:hover{text-decoration:underline}
       <table class="nt" id="nightRows"></table>
     </div>
   </div>
-  <div class="nsec">② 美股夜間表現與匯率 <span id="nightUsDate" style="font-weight:400;color:var(--text2)"></span></div>
-  <table class="nt" id="nightUs"></table>
+  <details id="nightUsBox" open>
+    <summary class="nsec">② 美股夜間表現與匯率 <span id="nightUsDate" style="font-weight:400;color:var(--text2)"></span></summary>
+    <table class="nt" id="nightUs"></table>
+  </details>
   <div class="nsec">③ 今日開盤要看的價位</div>
   <table class="nt" id="nightLevels"></table>
   <div id="nightActual" style="font-size:.72rem;margin-top:8px"></div>
@@ -6746,9 +6753,9 @@ async function loadNight(){
       +'<text x="'+(x+20)+'" y="'+(H+26)+'" text-anchor="middle" font-size="10" fill="#e5e7eb">'+label+'</text>';
     document.getElementById('nightChart').innerHTML='<svg viewBox="0 0 250 '+(H+32)+'" width="100%" style="max-width:260px" role="img" aria-label="昨日日盤與夜盤價位圖">'
       +'<line x1="4" x2="246" y1="'+y(pd.close)+'" y2="'+y(pd.close)+'" stroke="#fbbf24" stroke-dasharray="4 3"/>'
-      +'<text x="246" y="'+(y(pd.close)-3)+'" text-anchor="end" font-size="9" fill="#fbbf24">昨日日盤收 '+fm(pd.close)+'</text>'
-      +bar(40,pd.low,pd.high,pd.close,'#9ca3af','昨日日盤')
-      +bar(150,n.low,n.high,n.close,nc,'夜盤')
+      +'<text x="246" y="'+(y(pd.close)-3)+'" text-anchor="end" font-size="9" fill="#fbbf24">昨日日盤收</text><text x="246" y="'+(y(pd.close)+10)+'" text-anchor="end" font-size="10" font-weight="700" fill="#fbbf24">'+fm(pd.close)+'</text>'
+      +bar(14,pd.low,pd.high,pd.close,'#9ca3af','昨日日盤')
+      +bar(94,n.low,n.high,n.close,nc,'夜盤')
       +'</svg><div style="font-size:.58rem;color:var(--text2)">白線＝收盤，方框＝當時最高到最低，黃虛線＝昨日日盤收盤。夜盤收 '+fm(n.close)+'（'+sg(d.gap)+' 點）</div>';
 
     // 兩欄表格：事實｜解釋
@@ -6759,7 +6766,8 @@ async function loadNight(){
     const us=d.us||[];
     const usEl=document.getElementById('nightUs');
     if(us.length){
-      document.getElementById('nightUsDate').textContent='（美東 '+md(d.usDate)+(d.usSummary&&d.usSummary.partial?' 盤中':' 收盤')+'）';
+      document.getElementById('nightUsDate').textContent='（美東 '+md(d.usDate)+(d.usSummary&&d.usSummary.partial?' 盤中':' 收盤')+'）'+(d.usSummary?'・'+d.usSummary.bias+' '+sg(d.usSummary.avg)+'%':'');
+      if(window.innerWidth<600&&!window._nightUsTouched){document.getElementById('nightUsBox').removeAttribute('open');document.getElementById('nightUsBox').addEventListener('toggle',()=>{window._nightUsTouched=true;},{once:true});}
       usEl.innerHTML=tbl(us,x=>{
         const c=x.inverse?FL:pcol(x.pct);
         const w=Math.min(100,Math.abs(x.pct)*20);
