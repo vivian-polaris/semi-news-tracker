@@ -6709,11 +6709,11 @@ async function loadNight(){
       ['外資台指期淨OI'+(d.foreignNetOIDate?'('+md(d.foreignNetOIDate)+')':''),d.foreignNetOI==null?'—':(d.foreignNetOI>0?'+':'')+d.foreignNetOI.toLocaleString()+' 口',d.foreignNetOI==null?'var(--text2)':col(d.foreignNetOI)]
     ].map(x=>'<span><span style="color:var(--text2);font-size:.64rem">'+esc(x[0])+'</span> <b style="color:'+x[2]+'">'+esc(x[1])+'</b></span>').join('');
     document.getElementById('nightBody').innerHTML=
-      '<div style="font-weight:700;margin-bottom:2px">夜盤表現</div><ul style="margin:0 0 6px 16px;padding:0">'+(d.points||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
+      '<div style="font-weight:700;margin-bottom:2px">夜盤表現</div><ul style="margin:0 0 8px 16px;padding:0;line-height:1.75">'+(d.points||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
       +'<div style="font-weight:700;margin-bottom:2px">對今日日盤的可能影響（情境，不是預測）</div><ul style="margin:0 0 0 16px;padding:0">'+(d.scenarios||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
     const a=d.dayActual;
     document.getElementById('nightActual').innerHTML=a?('<b>今日日盤實際'+(a.final?'':'（進行中）')+'：</b>開 '+a.open.toLocaleString()+'（較昨收 <span style="color:'+col(a.openGap)+'">'+sg(a.openGap)+'</span>）・高 '+a.high.toLocaleString()+'・低 '+a.low.toLocaleString()+'・'+(a.final?'收 ':'現 ')+a.close.toLocaleString()+'（較昨收 <span style="color:'+col(a.close-pd.close)+'">'+sg(a.close-pd.close)+'</span>）'):'';
-    document.getElementById('nightFoot').textContent=(d.disclaimer||'')+' 來源：臺灣期貨交易所；更新：'+String(d.generatedAt||'').replace('T',' ').slice(0,16);
+    document.getElementById('nightFoot').innerHTML=(d.terms?'<div style="margin-bottom:3px">'+esc(d.terms)+'</div>':'')+esc((d.disclaimer||'')+' 來源：臺灣期貨交易所；更新：'+String(d.generatedAt||'').replace('T',' ').slice(0,16));
     // 資料是否為最新一場夜盤：台北時間今天（或下一個交易日）應 ≥ nightEnd
     const tw=new Date(Date.now()+8*3600e3), today=tw.toISOString().slice(0,10), hr=tw.getUTCHours();
     const st=document.getElementById('nightStale');
