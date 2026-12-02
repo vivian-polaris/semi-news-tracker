@@ -23,7 +23,7 @@
 ## Handover（待接手任務）
 
 ### 2026-11-30 交接
-- [ ] 內部人持股上月資料回補：`python scripts/fetch_insider.py --force --backfill 3000`（可續跑），完成後 commit insider_*.json（2026-12-01 執行中）
+- [x] 內部人持股上月資料回補：12/2 夜間完成，1986 檔全部有上月對照（11510 vs 11509）
 - [x] 黑天鵝降低誤報：負責人須為事件主角；排除地方治安案件與公司自辦調查；backtest 紅燈 7→1
 - [x] 確認 GitHub Actions 上 black_swan.py / fetch_insider.py 能抓取（12/1 log：內部人 sii 1088＋otc 898；黑天鵝 38/40，AVGO、TSLA HTTPError）
 - [ ] Telegram 推播（待使用者建 bot）
