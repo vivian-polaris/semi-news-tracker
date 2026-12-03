@@ -1,50 +1,5 @@
 [
  {
-  "sym": "00897.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "checks": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "roe",
-    "roic",
-    "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
-   ]
-  },
-  "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
-  "yoc": null,
-  "name": "富邦基因免疫生技"
- },
- {
   "sym": "00694B.TWO",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
@@ -135,6 +90,88 @@
   "name": "元大美債1-3"
  },
  {
+  "sym": "4106.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": 0.04787470143528453,
+    "roic": 0.04812104657123156,
+    "capex_ocf": 0.25436727532152015,
+    "fcf_ni": 1.2770631749281727,
+    "ltd_fcf": 0.6072483724779064,
+    "gross_margin": 0.4590035818680615
+   },
+   "checks": {
+    "roe": false,
+    "roic": false,
+    "capex_ocf": true,
+    "fcf_ni": true,
+    "ltd_fcf": true,
+    "gross_margin": false
+   },
+   "passed": 3,
+   "total": 6,
+   "allPass": false,
+   "missing": []
+  },
+  "fundamentals": {
+   "roe": 0.04787470143528453,
+   "roic": 0.04812104657123156,
+   "grossMargin": 0.4590035818680615,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [],
+  "yoc": null,
+  "name": "雃博",
+  "asOf": "2026-12-02"
+ },
+ {
+  "sym": "00666R.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "富邦恒生國企反1"
+ },
+ {
   "sym": "00697B.TWO",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
@@ -180,80 +217,49 @@
   "name": "元大美債7-10"
  },
  {
-  "sym": "2480.TW",
+  "sym": "00651R.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
-    "roe": 0.24182350212467507,
-    "roic": 0.20974975443754082,
-    "capex_ocf": 0.21770062503183368,
-    "fcf_ni": 0.5051791864601101,
-    "ltd_fcf": 0.02189022334352583,
-    "gross_margin": 0.24299819486177107
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
    },
    "checks": {
-    "roe": true,
-    "roic": true,
-    "capex_ocf": true,
-    "fcf_ni": false,
-    "ltd_fcf": true,
-    "gross_margin": false
-   },
-   "passed": 4,
-   "total": 6,
-   "allPass": false,
-   "missing": []
-  },
-  "fundamentals": {
-   "roe": 0.24182350212467507,
-   "roic": 0.20974975443754082,
-   "grossMargin": 0.24299819486177107,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [],
-  "yoc": null,
-  "name": "敦陽科",
-  "asOf": "2026-12-02"
- },
- {
-  "sym": "6225.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": -0.020540428137382886,
-    "roic": -0.010646827093032659,
-    "capex_ocf": 0.4294834590829948,
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
     "fcf_ni": null,
-    "ltd_fcf": 0.5366225839267549,
-    "gross_margin": 0.4076711323178565
+    "ltd_fcf": null,
+    "gross_margin": null
    },
-   "checks": {
-    "roe": false,
-    "roic": false,
-    "capex_ocf": false,
-    "fcf_ni": null,
-    "ltd_fcf": true,
-    "gross_margin": false
-   },
-   "passed": 1,
+   "passed": 0,
    "total": 6,
    "allPass": false,
    "missing": [
-    "fcf_ni"
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
    ]
   },
   "fundamentals": {
-   "roe": -0.020540428137382886,
-   "roic": -0.010646827093032659,
-   "grossMargin": 0.4076711323178565,
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
    "eps": null,
    "payout": null
   },
-  "notes": [],
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
   "yoc": null,
-  "name": "天瀚",
-  "asOf": "2026-12-02"
+  "name": "復華香港反1"
  },
  {
   "sym": "00956.TW",
@@ -339,51 +345,6 @@
   "yoc": null,
   "name": "偉聯",
   "asOf": "2026-12-02"
- },
- {
-  "sym": "00695B.TWO",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "checks": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "roe",
-    "roic",
-    "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
-   ]
-  },
-  "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
-  "yoc": null,
-  "name": "富邦美債7-10"
  },
  {
   "sym": "020039.TW",
@@ -550,139 +511,78 @@
   "asOf": "2026-12-02"
  },
  {
-  "sym": "00714.TW",
+  "sym": "2480.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
+    "roe": 0.24182350212467507,
+    "roic": 0.20974975443754082,
+    "capex_ocf": 0.21770062503183368,
+    "fcf_ni": 0.5051791864601101,
+    "ltd_fcf": 0.02189022334352583,
+    "gross_margin": 0.24299819486177107
    },
    "checks": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
+    "roe": true,
+    "roic": true,
+    "capex_ocf": true,
+    "fcf_ni": false,
+    "ltd_fcf": true,
+    "gross_margin": false
    },
-   "passed": 0,
+   "passed": 4,
    "total": 6,
    "allPass": false,
-   "missing": [
-    "roe",
-    "roic",
-    "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
-   ]
+   "missing": []
   },
   "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
+   "roe": 0.24182350212467507,
+   "roic": 0.20974975443754082,
+   "grossMargin": 0.24299819486177107,
    "eps": null,
    "payout": null
   },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
+  "notes": [],
   "yoc": null,
-  "name": "群益道瓊美國地產"
+  "name": "敦陽科",
+  "asOf": "2026-12-02"
  },
  {
-  "sym": "00972.TW",
+  "sym": "3617.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
+    "roe": 0.1420295918172725,
+    "roic": 0.12799939315444395,
+    "capex_ocf": 0.16164761254629628,
+    "fcf_ni": 1.156245000873242,
+    "ltd_fcf": 0.9057283333513152,
+    "gross_margin": 0.5363565144418887
    },
    "checks": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
+    "roe": false,
+    "roic": false,
+    "capex_ocf": true,
+    "fcf_ni": true,
+    "ltd_fcf": true,
+    "gross_margin": true
    },
-   "passed": 0,
+   "passed": 4,
    "total": 6,
    "allPass": false,
-   "missing": [
-    "roe",
-    "roic",
-    "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
-   ]
+   "missing": []
   },
   "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
+   "roe": 0.1420295918172725,
+   "roic": 0.12799939315444395,
+   "grossMargin": 0.5363565144418887,
    "eps": null,
    "payout": null
   },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
+  "notes": [],
   "yoc": null,
-  "name": "野村日本動能高息"
- },
- {
-  "sym": "00666R.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "checks": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "roe",
-    "roic",
-    "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
-   ]
-  },
-  "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
-  "yoc": null,
-  "name": "富邦恒生國企反1"
+  "name": "碩天",
+  "asOf": "2026-12-02"
  },
  {
   "sym": "00856B.TWO",
@@ -815,43 +715,6 @@
   "name": "凱基美國非投等債"
  },
  {
-  "sym": "2908.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": 0.016489116776428555,
-    "roic": 0.023282724346698896,
-    "capex_ocf": 0.23577237031724468,
-    "fcf_ni": 12.847848542981398,
-    "ltd_fcf": 5.481327761581261,
-    "gross_margin": 0.25348897877302884
-   },
-   "checks": {
-    "roe": false,
-    "roic": false,
-    "capex_ocf": true,
-    "fcf_ni": true,
-    "ltd_fcf": false,
-    "gross_margin": false
-   },
-   "passed": 2,
-   "total": 6,
-   "allPass": false,
-   "missing": []
-  },
-  "fundamentals": {
-   "roe": 0.016489116776428555,
-   "roic": 0.023282724346698896,
-   "grossMargin": 0.25348897877302884,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [],
-  "yoc": null,
-  "name": "特力",
-  "asOf": "2026-12-02"
- },
- {
   "sym": "6214.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
@@ -887,6 +750,51 @@
   "yoc": null,
   "name": "精誠",
   "asOf": "2026-12-02"
+ },
+ {
+  "sym": "00668.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "國泰美國道瓊"
  },
  {
   "sym": "00849B.TWO",
@@ -932,43 +840,6 @@
   ],
   "yoc": null,
   "name": "中信EM主權債0-5"
- },
- {
-  "sym": "1323.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": 0.009199833680612168,
-    "roic": 0.011220034563512176,
-    "capex_ocf": 0.2765052797967116,
-    "fcf_ni": 6.132281862121598,
-    "ltd_fcf": 9.264636743272767,
-    "gross_margin": 0.13320576833494405
-   },
-   "checks": {
-    "roe": false,
-    "roic": false,
-    "capex_ocf": true,
-    "fcf_ni": true,
-    "ltd_fcf": false,
-    "gross_margin": false
-   },
-   "passed": 2,
-   "total": 6,
-   "allPass": false,
-   "missing": []
-  },
-  "fundamentals": {
-   "roe": 0.009199833680612168,
-   "roic": 0.011220034563512176,
-   "grossMargin": 0.13320576833494405,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [],
-  "yoc": null,
-  "name": "永裕",
-  "asOf": "2026-12-02"
  },
  {
   "sym": "2849.TW",
@@ -1183,85 +1054,79 @@
   "name": "富邦歐洲"
  },
  {
-  "sym": "00651R.TW",
+  "sym": "4430.TWO",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
+    "roe": -0.0062590360645473206,
+    "roic": 0.0072675167381195385,
+    "capex_ocf": 0.7298684352476407,
     "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
+    "ltd_fcf": 8.731852499857368,
+    "gross_margin": 0.21312444155434002
    },
    "checks": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
+    "roe": false,
+    "roic": false,
+    "capex_ocf": false,
     "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
+    "ltd_fcf": false,
+    "gross_margin": false
    },
    "passed": 0,
    "total": 6,
    "allPass": false,
    "missing": [
-    "roe",
-    "roic",
-    "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
+    "fcf_ni"
    ]
   },
   "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
-  "yoc": null,
-  "name": "復華香港反1"
- },
- {
-  "sym": "3617.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": 0.1420295918172725,
-    "roic": 0.12799939315444395,
-    "capex_ocf": 0.16164761254629628,
-    "fcf_ni": 1.156245000873242,
-    "ltd_fcf": 0.9057283333513152,
-    "gross_margin": 0.5363565144418887
-   },
-   "checks": {
-    "roe": false,
-    "roic": false,
-    "capex_ocf": true,
-    "fcf_ni": true,
-    "ltd_fcf": true,
-    "gross_margin": true
-   },
-   "passed": 4,
-   "total": 6,
-   "allPass": false,
-   "missing": []
-  },
-  "fundamentals": {
-   "roe": 0.1420295918172725,
-   "roic": 0.12799939315444395,
-   "grossMargin": 0.5363565144418887,
+   "roe": -0.0062590360645473206,
+   "roic": 0.0072675167381195385,
+   "grossMargin": 0.21312444155434002,
    "eps": null,
    "payout": null
   },
   "notes": [],
   "yoc": null,
-  "name": "碩天",
+  "name": "耀億",
+  "asOf": "2026-12-02"
+ },
+ {
+  "sym": "1470.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": 0.0663697385960775,
+    "roic": 0.06467462783801536,
+    "capex_ocf": 0.38673847522110777,
+    "fcf_ni": 0.9226046235040511,
+    "ltd_fcf": 0.035127862195652525,
+    "gross_margin": 0.24188326635229124
+   },
+   "checks": {
+    "roe": false,
+    "roic": false,
+    "capex_ocf": false,
+    "fcf_ni": true,
+    "ltd_fcf": true,
+    "gross_margin": false
+   },
+   "passed": 2,
+   "total": 6,
+   "allPass": false,
+   "missing": []
+  },
+  "fundamentals": {
+   "roe": 0.0663697385960775,
+   "roic": 0.06467462783801536,
+   "grossMargin": 0.24188326635229124,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [],
+  "yoc": null,
+  "name": "大統新創",
   "asOf": "2026-12-02"
  },
  {
@@ -1347,51 +1212,6 @@
   "name": "國泰全球品牌50"
  },
  {
-  "sym": "009812.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "checks": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "roe",
-    "roic",
-    "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
-   ]
-  },
-  "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
-  "yoc": null,
-  "name": "野村日本東證"
- },
- {
   "sym": "910322.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
@@ -1427,96 +1247,6 @@
   "yoc": null,
   "name": "910322",
   "asOf": "2026-12-02"
- },
- {
-  "sym": "00681R.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "checks": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "roe",
-    "roic",
-    "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
-   ]
-  },
-  "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
-  "yoc": null,
-  "name": "元大美債20反1"
- },
- {
-  "sym": "00693U.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "checks": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "roe",
-    "roic",
-    "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
-   ]
-  },
-  "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
-  "yoc": null,
-  "name": "期街口S&P黃豆"
  },
  {
   "sym": "3085.TWO",
@@ -1638,43 +1368,49 @@
   "asOf": "2026-12-02"
  },
  {
-  "sym": "2643.TWO",
+  "sym": "00695B.TWO",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
-    "roe": 0.11055666478231758,
-    "roic": 0.10959058253002534,
+    "roe": null,
+    "roic": null,
     "capex_ocf": null,
-    "fcf_ni": -0.4876542930059881,
+    "fcf_ni": null,
     "ltd_fcf": null,
-    "gross_margin": 0.07434168539967995
+    "gross_margin": null
    },
    "checks": {
-    "roe": false,
-    "roic": false,
+    "roe": null,
+    "roic": null,
     "capex_ocf": null,
-    "fcf_ni": false,
-    "ltd_fcf": false,
-    "gross_margin": false
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
    },
    "passed": 0,
    "total": 6,
    "allPass": false,
    "missing": [
-    "capex_ocf"
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
    ]
   },
   "fundamentals": {
-   "roe": 0.11055666478231758,
-   "roic": 0.10959058253002534,
-   "grossMargin": 0.07434168539967995,
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
    "eps": null,
    "payout": null
   },
-  "notes": [],
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
   "yoc": null,
-  "name": "捷迅",
-  "asOf": "2026-12-02"
+  "name": "富邦美債7-10"
  },
  {
   "sym": "00689R.TW",
@@ -1764,6 +1500,51 @@
   "asOf": "2026-12-02"
  },
  {
+  "sym": "00972.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "野村日本動能高息"
+ },
+ {
   "sym": "00865B.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
@@ -1846,46 +1627,7 @@
   "asOf": "2026-12-02"
  },
  {
-  "sym": "1476.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": 0.18608197546206975,
-    "roic": 0.18369054226858295,
-    "capex_ocf": 0.05071660357842746,
-    "fcf_ni": 1.3030350120046703,
-    "ltd_fcf": 0.0,
-    "gross_margin": 0.2864351493117183
-   },
-   "checks": {
-    "roe": false,
-    "roic": true,
-    "capex_ocf": true,
-    "fcf_ni": true,
-    "ltd_fcf": true,
-    "gross_margin": false
-   },
-   "passed": 4,
-   "total": 6,
-   "allPass": false,
-   "missing": []
-  },
-  "fundamentals": {
-   "roe": 0.18608197546206975,
-   "roic": 0.18369054226858295,
-   "grossMargin": 0.2864351493117183,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
-  "yoc": null,
-  "name": "儒鴻",
-  "asOf": "2026-12-02"
- },
- {
-  "sym": "00953B.TW",
+  "sym": "1259.TWO",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
@@ -1927,7 +1669,52 @@
    "長期負債無資料，視為 0"
   ],
   "yoc": null,
-  "name": "群益優選非投等債"
+  "name": "安心"
+ },
+ {
+  "sym": "00897.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "富邦基因免疫生技"
  },
  {
   "sym": "00983D.TW",
@@ -1975,6 +1762,51 @@
   "name": "主動富邦複合收益"
  },
  {
+  "sym": "3570.TWO",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "大塚"
+ },
+ {
   "sym": "4502.TWO",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
@@ -2014,184 +1846,44 @@
   "asOf": "2026-12-02"
  },
  {
-  "sym": "00720B.TWO",
+  "sym": "5324.TWO",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
-    "roe": null,
-    "roic": null,
+    "roe": -0.008246087223583113,
+    "roic": 0.007504416141145761,
     "capex_ocf": null,
     "fcf_ni": null,
     "ltd_fcf": null,
-    "gross_margin": null
+    "gross_margin": 0.3969344339700004
    },
    "checks": {
-    "roe": null,
-    "roic": null,
+    "roe": false,
+    "roic": false,
     "capex_ocf": null,
     "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
+    "ltd_fcf": false,
+    "gross_margin": false
    },
    "passed": 0,
    "total": 6,
    "allPass": false,
    "missing": [
-    "roe",
-    "roic",
     "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
+    "fcf_ni"
    ]
   },
   "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
+   "roe": -0.008246087223583113,
+   "roic": 0.007504416141145761,
+   "grossMargin": 0.3969344339700004,
    "eps": null,
    "payout": null
   },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
+  "notes": [],
   "yoc": null,
-  "name": "元大投資級公司債"
- },
- {
-  "sym": "00725B.TWO",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "checks": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "roe",
-    "roic",
-    "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
-   ]
-  },
-  "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
-  "yoc": null,
-  "name": "國泰投資級公司債"
- },
- {
-  "sym": "00772B.TWO",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "checks": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "roe",
-    "roic",
-    "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
-   ]
-  },
-  "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
-  "yoc": null,
-  "name": "中信高評級公司債"
- },
- {
-  "sym": "00773B.TWO",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "checks": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "roe",
-    "roic",
-    "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
-   ]
-  },
-  "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
-  "yoc": null,
-  "name": "中信優先金融債"
+  "name": "士開",
+  "asOf": "2026-12-02"
  },
  {
   "sym": "00799B.TWO",
@@ -2239,7 +1931,7 @@
   "name": "國泰A級醫療債"
  },
  {
-  "sym": "00937B.TWO",
+  "sym": "00836B.TWO",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
@@ -2281,52 +1973,7 @@
    "長期負債無資料，視為 0"
   ],
   "yoc": null,
-  "name": "群益ESG投等債20+"
- },
- {
-  "sym": "00948B.TWO",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "checks": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "roe",
-    "roic",
-    "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
-   ]
-  },
-  "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
-  "yoc": null,
-  "name": "中信優息投資級債"
+  "name": "永豐10年A公司債"
  },
  {
   "sym": "00957B.TWO",
@@ -2372,51 +2019,6 @@
   ],
   "yoc": null,
   "name": "兆豐US優選投等債"
- },
- {
-  "sym": "00959B.TWO",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "checks": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "roe",
-    "roic",
-    "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
-   ]
-  },
-  "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
-  "yoc": null,
-  "name": "大華投等美債15Y+"
  },
  {
   "sym": "00967B.TWO",
@@ -2599,45 +2201,6 @@
   "name": "主動復華金融債息"
  },
  {
-  "sym": "4430.TWO",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": -0.0062590360645473206,
-    "roic": 0.0072675167381195385,
-    "capex_ocf": 0.7298684352476407,
-    "fcf_ni": null,
-    "ltd_fcf": 8.731852499857368,
-    "gross_margin": 0.21312444155434002
-   },
-   "checks": {
-    "roe": false,
-    "roic": false,
-    "capex_ocf": false,
-    "fcf_ni": null,
-    "ltd_fcf": false,
-    "gross_margin": false
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "fcf_ni"
-   ]
-  },
-  "fundamentals": {
-   "roe": -0.0062590360645473206,
-   "roic": 0.0072675167381195385,
-   "grossMargin": 0.21312444155434002,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [],
-  "yoc": null,
-  "name": "耀億",
-  "asOf": "2026-12-02"
- },
- {
   "sym": "2033.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
@@ -2805,40 +2368,40 @@
   "name": "復華信用債1-5"
  },
  {
-  "sym": "2610.TW",
+  "sym": "2908.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
-    "roe": 0.15064303916371685,
-    "roic": 0.09984273775875929,
-    "capex_ocf": 1.0877031093864764,
-    "fcf_ni": -0.29463591912529247,
-    "ltd_fcf": null,
-    "gross_margin": 0.1779991185374021
+    "roe": 0.016489116776428555,
+    "roic": 0.023282724346698896,
+    "capex_ocf": 0.23577237031724468,
+    "fcf_ni": 12.847848542981398,
+    "ltd_fcf": 5.481327761581261,
+    "gross_margin": 0.25348897877302884
    },
    "checks": {
     "roe": false,
     "roic": false,
-    "capex_ocf": false,
-    "fcf_ni": false,
+    "capex_ocf": true,
+    "fcf_ni": true,
     "ltd_fcf": false,
     "gross_margin": false
    },
-   "passed": 0,
+   "passed": 2,
    "total": 6,
    "allPass": false,
    "missing": []
   },
   "fundamentals": {
-   "roe": 0.15064303916371685,
-   "roic": 0.09984273775875929,
-   "grossMargin": 0.1779991185374021,
+   "roe": 0.016489116776428555,
+   "roic": 0.023282724346698896,
+   "grossMargin": 0.25348897877302884,
    "eps": null,
    "payout": null
   },
   "notes": [],
   "yoc": null,
-  "name": "華航",
+  "name": "特力",
   "asOf": "2026-12-02"
  },
  {
@@ -2887,7 +2450,7 @@
   "name": "元大S&P500"
  },
  {
-  "sym": "00898.TW",
+  "sym": "009812.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
@@ -2929,7 +2492,7 @@
    "長期負債無資料，視為 0"
   ],
   "yoc": null,
-  "name": "國泰基因免疫革命"
+  "name": "野村日本東證"
  },
  {
   "sym": "009814.TWO",
@@ -2977,6 +2540,43 @@
   "name": "富邦標普500"
  },
  {
+  "sym": "1323.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": 0.009199833680612168,
+    "roic": 0.011220034563512176,
+    "capex_ocf": 0.2765052797967116,
+    "fcf_ni": 6.132281862121598,
+    "ltd_fcf": 9.264636743272767,
+    "gross_margin": 0.13320576833494405
+   },
+   "checks": {
+    "roe": false,
+    "roic": false,
+    "capex_ocf": true,
+    "fcf_ni": true,
+    "ltd_fcf": false,
+    "gross_margin": false
+   },
+   "passed": 2,
+   "total": 6,
+   "allPass": false,
+   "missing": []
+  },
+  "fundamentals": {
+   "roe": 0.009199833680612168,
+   "roic": 0.011220034563512176,
+   "grossMargin": 0.13320576833494405,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [],
+  "yoc": null,
+  "name": "永裕",
+  "asOf": "2026-12-02"
+ },
+ {
   "sym": "2636.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
@@ -3011,43 +2611,6 @@
   "notes": [],
   "yoc": null,
   "name": "台驊控股",
-  "asOf": "2026-12-02"
- },
- {
-  "sym": "3029.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": 0.18956514993093518,
-    "roic": 0.22195978698164265,
-    "capex_ocf": 0.008182669514450038,
-    "fcf_ni": 1.6754450357863828,
-    "ltd_fcf": 0.04090202092118955,
-    "gross_margin": 0.12179759325467256
-   },
-   "checks": {
-    "roe": false,
-    "roic": true,
-    "capex_ocf": true,
-    "fcf_ni": true,
-    "ltd_fcf": true,
-    "gross_margin": false
-   },
-   "passed": 4,
-   "total": 6,
-   "allPass": false,
-   "missing": []
-  },
-  "fundamentals": {
-   "roe": 0.18956514993093518,
-   "roic": 0.22195978698164265,
-   "grossMargin": 0.12179759325467256,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [],
-  "yoc": null,
-  "name": "零壹",
   "asOf": "2026-12-02"
  },
  {
@@ -3096,6 +2659,45 @@
   "name": "元大滬深300反1"
  },
  {
+  "sym": "2643.TWO",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": 0.11055666478231758,
+    "roic": 0.10959058253002534,
+    "capex_ocf": null,
+    "fcf_ni": -0.4876542930059881,
+    "ltd_fcf": null,
+    "gross_margin": 0.07434168539967995
+   },
+   "checks": {
+    "roe": false,
+    "roic": false,
+    "capex_ocf": null,
+    "fcf_ni": false,
+    "ltd_fcf": false,
+    "gross_margin": false
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "capex_ocf"
+   ]
+  },
+  "fundamentals": {
+   "roe": 0.11055666478231758,
+   "roic": 0.10959058253002534,
+   "grossMargin": 0.07434168539967995,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [],
+  "yoc": null,
+  "name": "捷迅",
+  "asOf": "2026-12-02"
+ },
+ {
   "sym": "4432.TWO",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
@@ -3133,7 +2735,7 @@
   "asOf": "2026-12-02"
  },
  {
-  "sym": "00958B.TWO",
+  "sym": "1236.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
@@ -3175,120 +2777,7 @@
    "長期負債無資料，視為 0"
   ],
   "yoc": null,
-  "name": "永豐ESG銀行債15+"
- },
- {
-  "sym": "1470.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": 0.0663697385960775,
-    "roic": 0.06467462783801536,
-    "capex_ocf": 0.38673847522110777,
-    "fcf_ni": 0.9226046235040511,
-    "ltd_fcf": 0.035127862195652525,
-    "gross_margin": 0.24188326635229124
-   },
-   "checks": {
-    "roe": false,
-    "roic": false,
-    "capex_ocf": false,
-    "fcf_ni": true,
-    "ltd_fcf": true,
-    "gross_margin": false
-   },
-   "passed": 2,
-   "total": 6,
-   "allPass": false,
-   "missing": []
-  },
-  "fundamentals": {
-   "roe": 0.0663697385960775,
-   "roic": 0.06467462783801536,
-   "grossMargin": 0.24188326635229124,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [],
-  "yoc": null,
-  "name": "大統新創",
-  "asOf": "2026-12-02"
- },
- {
-  "sym": "2254.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": -0.04851896784394978,
-    "roic": -0.008197856003701647,
-    "capex_ocf": 0.310872876527563,
-    "fcf_ni": null,
-    "ltd_fcf": 7.085680058042418,
-    "gross_margin": 0.21977909271868334
-   },
-   "checks": {
-    "roe": false,
-    "roic": false,
-    "capex_ocf": false,
-    "fcf_ni": null,
-    "ltd_fcf": false,
-    "gross_margin": false
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "fcf_ni"
-   ]
-  },
-  "fundamentals": {
-   "roe": -0.04851896784394978,
-   "roic": -0.008197856003701647,
-   "grossMargin": 0.21977909271868334,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [],
-  "yoc": null,
-  "name": "巨鎧精密-創",
-  "asOf": "2026-12-02"
- },
- {
-  "sym": "2466.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": 0.021136200943604418,
-    "roic": 0.03622785767212569,
-    "capex_ocf": 0.9041033878504673,
-    "fcf_ni": 0.1547762143816729,
-    "ltd_fcf": 115.20100502512562,
-    "gross_margin": 0.0049881250171223135
-   },
-   "checks": {
-    "roe": false,
-    "roic": false,
-    "capex_ocf": false,
-    "fcf_ni": false,
-    "ltd_fcf": false,
-    "gross_margin": false
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": []
-  },
-  "fundamentals": {
-   "roe": 0.021136200943604418,
-   "roic": 0.03622785767212569,
-   "grossMargin": 0.0049881250171223135,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [],
-  "yoc": null,
-  "name": "冠西電",
-  "asOf": "2026-12-02"
+  "name": "宏亞"
  },
  {
   "sym": "2468.TW",
@@ -3330,44 +2819,46 @@
   "asOf": "2026-12-02"
  },
  {
-  "sym": "2618.TW",
+  "sym": "6225.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
-    "roe": 0.18905914106529972,
-    "roic": 0.15782573972667335,
-    "capex_ocf": 0.49882495332923554,
-    "fcf_ni": 1.058545720780235,
-    "ltd_fcf": 1.7571620957742147,
-    "gross_margin": 0.2343310655107873
+    "roe": -0.020540428137382886,
+    "roic": -0.010646827093032659,
+    "capex_ocf": 0.4294834590829948,
+    "fcf_ni": null,
+    "ltd_fcf": 0.5366225839267549,
+    "gross_margin": 0.4076711323178565
    },
    "checks": {
     "roe": false,
-    "roic": true,
+    "roic": false,
     "capex_ocf": false,
-    "fcf_ni": true,
+    "fcf_ni": null,
     "ltd_fcf": true,
     "gross_margin": false
    },
-   "passed": 3,
+   "passed": 1,
    "total": 6,
    "allPass": false,
-   "missing": []
+   "missing": [
+    "fcf_ni"
+   ]
   },
   "fundamentals": {
-   "roe": 0.18905914106529972,
-   "roic": 0.15782573972667335,
-   "grossMargin": 0.2343310655107873,
+   "roe": -0.020540428137382886,
+   "roic": -0.010646827093032659,
+   "grossMargin": 0.4076711323178565,
    "eps": null,
    "payout": null
   },
   "notes": [],
   "yoc": null,
-  "name": "長榮航",
+  "name": "天瀚",
   "asOf": "2026-12-02"
  },
  {
-  "sym": "00668.TW",
+  "sym": "00882.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
@@ -3409,7 +2900,7 @@
    "長期負債無資料，視為 0"
   ],
   "yoc": null,
-  "name": "國泰美國道瓊"
+  "name": "中信中國高股息"
  },
  {
   "sym": "00669R.TW",
@@ -3457,41 +2948,49 @@
   "name": "國泰美國道瓊反1"
  },
  {
-  "sym": "3293.TWO",
+  "sym": "00681R.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
-    "roe": 0.5694484654465385,
-    "roic": 0.5688461559087156,
-    "capex_ocf": 0.007576335647418422,
-    "fcf_ni": 1.0678950904670415,
-    "ltd_fcf": 0.00016999925614538683,
-    "gross_margin": 0.9759152194373921
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
    },
    "checks": {
-    "roe": true,
-    "roic": true,
-    "capex_ocf": true,
-    "fcf_ni": true,
-    "ltd_fcf": true,
-    "gross_margin": true
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
    },
-   "passed": 6,
+   "passed": 0,
    "total": 6,
-   "allPass": true,
-   "missing": []
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
   },
   "fundamentals": {
-   "roe": 0.5694484654465385,
-   "roic": 0.5688461559087156,
-   "grossMargin": 0.9759152194373921,
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
    "eps": null,
    "payout": null
   },
-  "notes": [],
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
   "yoc": null,
-  "name": "鈊象",
-  "asOf": "2026-12-02"
+  "name": "元大美債20反1"
  },
  {
   "sym": "5209.TWO",
@@ -3578,7 +3077,7 @@
   "name": "中信日本商社"
  },
  {
-  "sym": "00985B.TW",
+  "sym": "6952.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
@@ -3620,10 +3119,10 @@
    "長期負債無資料，視為 0"
   ],
   "yoc": null,
-  "name": "群益ESG投等債0-5"
+  "name": "大武山"
  },
  {
-  "sym": "00982D.TW",
+  "sym": "00714.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
@@ -3665,7 +3164,7 @@
    "長期負債無資料，視為 0"
   ],
   "yoc": null,
-  "name": "主動富邦動態入息"
+  "name": "群益道瓊美國地產"
  },
  {
   "sym": "00991B.TW",
@@ -3711,6 +3210,90 @@
   ],
   "yoc": null,
   "name": "貝萊德A級公司債"
+ },
+ {
+  "sym": "4702.TWO",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "中美實"
+ },
+ {
+  "sym": "4568.TWO",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": 0.057918373821857785,
+    "roic": 0.05619713312865624,
+    "capex_ocf": 0.5908553814538916,
+    "fcf_ni": 0.5014481803299332,
+    "ltd_fcf": 0.0,
+    "gross_margin": 0.3037497562448626
+   },
+   "checks": {
+    "roe": false,
+    "roic": false,
+    "capex_ocf": false,
+    "fcf_ni": false,
+    "ltd_fcf": true,
+    "gross_margin": false
+   },
+   "passed": 1,
+   "total": 6,
+   "allPass": false,
+   "missing": []
+  },
+  "fundamentals": {
+   "roe": 0.057918373821857785,
+   "roic": 0.05619713312865624,
+   "grossMargin": 0.3037497562448626,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "科際精密",
+  "asOf": "2026-12-02"
  },
  {
   "sym": "00679B.TWO",
@@ -3848,6 +3431,96 @@
   "name": "富邦美債20年"
  },
  {
+  "sym": "00720B.TWO",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "元大投資級公司債"
+ },
+ {
+  "sym": "00725B.TWO",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "國泰投資級公司債"
+ },
+ {
   "sym": "00746B.TWO",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
@@ -3891,6 +3564,96 @@
   ],
   "yoc": null,
   "name": "富邦A級公司債"
+ },
+ {
+  "sym": "00772B.TWO",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "中信高評級公司債"
+ },
+ {
+  "sym": "00773B.TWO",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "中信優先金融債"
  },
  {
   "sym": "00780B.TWO",
@@ -4163,6 +3926,96 @@
   "name": "國泰10Y+金融債"
  },
  {
+  "sym": "00937B.TWO",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "群益ESG投等債20+"
+ },
+ {
+  "sym": "00948B.TWO",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "中信優息投資級債"
+ },
+ {
   "sym": "00950B.TWO",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
@@ -4206,6 +4059,51 @@
   ],
   "yoc": null,
   "name": "凱基A級公司債"
+ },
+ {
+  "sym": "00959B.TWO",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "大華投等美債15Y+"
  },
  {
   "sym": "00985D.TWO",
@@ -4288,6 +4186,51 @@
   "yoc": null,
   "name": "高興昌",
   "asOf": "2026-12-02"
+ },
+ {
+  "sym": "3714.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "富采"
  },
  {
   "sym": "00645.TW",
@@ -4380,84 +4323,94 @@
   "name": "玉山全球藍籌100"
  },
  {
-  "sym": "5355.TWO",
+  "sym": "00653L.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
-    "roe": -0.24894520398060402,
-    "roic": -0.15731750036189965,
+    "roe": null,
+    "roic": null,
     "capex_ocf": null,
     "fcf_ni": null,
     "ltd_fcf": null,
-    "gross_margin": -0.15961217591271798
+    "gross_margin": null
    },
    "checks": {
-    "roe": false,
-    "roic": false,
+    "roe": null,
+    "roic": null,
     "capex_ocf": null,
     "fcf_ni": null,
-    "ltd_fcf": false,
-    "gross_margin": false
+    "ltd_fcf": null,
+    "gross_margin": null
    },
    "passed": 0,
    "total": 6,
    "allPass": false,
    "missing": [
+    "roe",
+    "roic",
     "capex_ocf",
-    "fcf_ni"
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
    ]
   },
   "fundamentals": {
-   "roe": -0.24894520398060402,
-   "roic": -0.15731750036189965,
-   "grossMargin": -0.15961217591271798,
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
    "eps": null,
    "payout": null
   },
-  "notes": [],
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
   "yoc": null,
-  "name": "佳總",
-  "asOf": "2026-12-02"
+  "name": "富邦印度正2"
  },
  {
-  "sym": "5324.TWO",
+  "sym": "009806.TWO",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
-    "roe": -0.008246087223583113,
-    "roic": 0.007504416141145761,
+    "roe": null,
+    "roic": null,
     "capex_ocf": null,
     "fcf_ni": null,
     "ltd_fcf": null,
-    "gross_margin": 0.3969344339700004
+    "gross_margin": null
    },
    "checks": {
-    "roe": false,
-    "roic": false,
+    "roe": null,
+    "roic": null,
     "capex_ocf": null,
     "fcf_ni": null,
-    "ltd_fcf": false,
-    "gross_margin": false
+    "ltd_fcf": null,
+    "gross_margin": null
    },
    "passed": 0,
    "total": 6,
    "allPass": false,
    "missing": [
+    "roe",
+    "roic",
     "capex_ocf",
-    "fcf_ni"
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
    ]
   },
   "fundamentals": {
-   "roe": -0.008246087223583113,
-   "roic": 0.007504416141145761,
-   "grossMargin": 0.3969344339700004,
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
    "eps": null,
    "payout": null
   },
-  "notes": [],
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
   "yoc": null,
-  "name": "士開",
-  "asOf": "2026-12-02"
+  "name": "台新標普500"
  },
  {
   "sym": "2412.TW",
@@ -4494,6 +4447,80 @@
   "notes": [],
   "yoc": null,
   "name": "中華電",
+  "asOf": "2026-12-02"
+ },
+ {
+  "sym": "2610.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": 0.15064303916371685,
+    "roic": 0.09984273775875929,
+    "capex_ocf": 1.0877031093864764,
+    "fcf_ni": -0.29463591912529247,
+    "ltd_fcf": null,
+    "gross_margin": 0.1779991185374021
+   },
+   "checks": {
+    "roe": false,
+    "roic": false,
+    "capex_ocf": false,
+    "fcf_ni": false,
+    "ltd_fcf": false,
+    "gross_margin": false
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": []
+  },
+  "fundamentals": {
+   "roe": 0.15064303916371685,
+   "roic": 0.09984273775875929,
+   "grossMargin": 0.1779991185374021,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [],
+  "yoc": null,
+  "name": "華航",
+  "asOf": "2026-12-02"
+ },
+ {
+  "sym": "2618.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": 0.18905914106529972,
+    "roic": 0.15782573972667335,
+    "capex_ocf": 0.49882495332923554,
+    "fcf_ni": 1.058545720780235,
+    "ltd_fcf": 1.7571620957742147,
+    "gross_margin": 0.2343310655107873
+   },
+   "checks": {
+    "roe": false,
+    "roic": true,
+    "capex_ocf": false,
+    "fcf_ni": true,
+    "ltd_fcf": true,
+    "gross_margin": false
+   },
+   "passed": 3,
+   "total": 6,
+   "allPass": false,
+   "missing": []
+  },
+  "fundamentals": {
+   "roe": 0.18905914106529972,
+   "roic": 0.15782573972667335,
+   "grossMargin": 0.2343310655107873,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [],
+  "yoc": null,
+  "name": "長榮航",
   "asOf": "2026-12-02"
  },
  {
@@ -4743,41 +4770,88 @@
   "asOf": "2026-12-02"
  },
  {
-  "sym": "4106.TW",
+  "sym": "1476.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
-    "roe": 0.04787470143528453,
-    "roic": 0.04812104657123156,
-    "capex_ocf": 0.25436727532152015,
-    "fcf_ni": 1.2770631749281727,
-    "ltd_fcf": 0.6072483724779064,
-    "gross_margin": 0.4590035818680615
+    "roe": 0.18608197546206975,
+    "roic": 0.18369054226858295,
+    "capex_ocf": 0.05071660357842746,
+    "fcf_ni": 1.3030350120046703,
+    "ltd_fcf": 0.0,
+    "gross_margin": 0.2864351493117183
    },
    "checks": {
     "roe": false,
-    "roic": false,
+    "roic": true,
     "capex_ocf": true,
     "fcf_ni": true,
     "ltd_fcf": true,
     "gross_margin": false
    },
-   "passed": 3,
+   "passed": 4,
    "total": 6,
    "allPass": false,
    "missing": []
   },
   "fundamentals": {
-   "roe": 0.04787470143528453,
-   "roic": 0.04812104657123156,
-   "grossMargin": 0.4590035818680615,
+   "roe": 0.18608197546206975,
+   "roic": 0.18369054226858295,
+   "grossMargin": 0.2864351493117183,
    "eps": null,
    "payout": null
   },
-  "notes": [],
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
   "yoc": null,
-  "name": "雃博",
+  "name": "儒鴻",
   "asOf": "2026-12-02"
+ },
+ {
+  "sym": "6446.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "藥華藥"
  },
  {
   "sym": "6655.TW",
@@ -4815,6 +4889,51 @@
   "yoc": null,
   "name": "科定",
   "asOf": "2026-12-02"
+ },
+ {
+  "sym": "00953B.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "群益優選非投等債"
  },
  {
   "sym": "00683L.TW",
@@ -4862,34 +4981,78 @@
   "name": "期元大美元指正2"
  },
  {
-  "sym": "4568.TWO",
+  "sym": "3293.TWO",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
-    "roe": 0.057918373821857785,
-    "roic": 0.05619713312865624,
-    "capex_ocf": 0.5908553814538916,
-    "fcf_ni": 0.5014481803299332,
-    "ltd_fcf": 0.0,
-    "gross_margin": 0.3037497562448626
+    "roe": 0.5694484654465385,
+    "roic": 0.5688461559087156,
+    "capex_ocf": 0.007576335647418422,
+    "fcf_ni": 1.0678950904670415,
+    "ltd_fcf": 0.00016999925614538683,
+    "gross_margin": 0.9759152194373921
    },
    "checks": {
-    "roe": false,
-    "roic": false,
-    "capex_ocf": false,
-    "fcf_ni": false,
+    "roe": true,
+    "roic": true,
+    "capex_ocf": true,
+    "fcf_ni": true,
     "ltd_fcf": true,
-    "gross_margin": false
+    "gross_margin": true
    },
-   "passed": 1,
+   "passed": 6,
    "total": 6,
-   "allPass": false,
+   "allPass": true,
    "missing": []
   },
   "fundamentals": {
-   "roe": 0.057918373821857785,
-   "roic": 0.05619713312865624,
-   "grossMargin": 0.3037497562448626,
+   "roe": 0.5694484654465385,
+   "roic": 0.5688461559087156,
+   "grossMargin": 0.9759152194373921,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [],
+  "yoc": null,
+  "name": "鈊象",
+  "asOf": "2026-12-02"
+ },
+ {
+  "sym": "5212.TWO",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
    "eps": null,
    "payout": null
   },
@@ -4897,8 +5060,7 @@
    "長期負債無資料，視為 0"
   ],
   "yoc": null,
-  "name": "科際精密",
-  "asOf": "2026-12-02"
+  "name": "凌網"
  },
  {
   "sym": "00740B.TWO",
@@ -4944,141 +5106,6 @@
   ],
   "yoc": null,
   "name": "富邦全球投等債"
- },
- {
-  "sym": "00890B.TWO",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "checks": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "roe",
-    "roic",
-    "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
-   ]
-  },
-  "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
-  "yoc": null,
-  "name": "凱基ESG BBB債15+"
- },
- {
-  "sym": "00917.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "checks": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "roe",
-    "roic",
-    "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
-   ]
-  },
-  "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
-  "yoc": null,
-  "name": "中信特選金融"
- },
- {
-  "sym": "00984B.TWO",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "checks": {
-    "roe": null,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": null,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "roe",
-    "roic",
-    "capex_ocf",
-    "fcf_ni",
-    "ltd_fcf",
-    "gross_margin"
-   ]
-  },
-  "fundamentals": {
-   "roe": null,
-   "roic": null,
-   "grossMargin": null,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [
-   "長期負債無資料，視為 0"
-  ],
-  "yoc": null,
-  "name": "大華優利美A債15"
  },
  {
   "sym": "4735.TWO",
@@ -6595,6 +6622,96 @@
   "asOf": "2026-12-02"
  },
  {
+  "sym": "2344.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "華邦電"
+ },
+ {
+  "sym": "2303.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "聯電"
+ },
+ {
   "sym": "5871.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
@@ -6669,84 +6786,139 @@
   "asOf": "2026-12-02"
  },
  {
-  "sym": "2884.TW",
+  "sym": "2337.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
-    "roe": 0.12591382739815266,
+    "roe": null,
     "roic": null,
-    "capex_ocf": 0.06984968222022088,
-    "fcf_ni": 0.990245363201786,
-    "ltd_fcf": 2.3922225552232472,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
     "gross_margin": null
    },
    "checks": {
-    "roe": false,
+    "roe": null,
     "roic": null,
-    "capex_ocf": true,
-    "fcf_ni": true,
-    "ltd_fcf": true,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
     "gross_margin": null
    },
-   "passed": 3,
+   "passed": 0,
    "total": 6,
    "allPass": false,
    "missing": [
+    "roe",
     "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
     "gross_margin"
    ]
   },
   "fundamentals": {
-   "roe": 0.12591382739815266,
+   "roe": null,
    "roic": null,
    "grossMargin": null,
    "eps": null,
    "payout": null
   },
-  "notes": [],
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
   "yoc": null,
-  "name": "玉山金",
-  "asOf": "2026-12-02"
+  "name": "旺宏"
  },
  {
-  "sym": "2834.TW",
+  "sym": "6168.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
-    "roe": 0.0832590953705529,
+    "roe": null,
     "roic": null,
-    "capex_ocf": 0.021376024660483134,
-    "fcf_ni": 3.823621736063949,
-    "ltd_fcf": 1.1761612059085331,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
     "gross_margin": null
    },
    "checks": {
-    "roe": false,
+    "roe": null,
     "roic": null,
-    "capex_ocf": true,
-    "fcf_ni": true,
-    "ltd_fcf": true,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
     "gross_margin": null
    },
-   "passed": 3,
+   "passed": 0,
    "total": 6,
    "allPass": false,
    "missing": [
+    "roe",
     "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
     "gross_margin"
    ]
   },
   "fundamentals": {
-   "roe": 0.0832590953705529,
+   "roe": null,
    "roic": null,
    "grossMargin": null,
    "eps": null,
    "payout": null
   },
-  "notes": [],
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
   "yoc": null,
-  "name": "臺企銀",
-  "asOf": "2026-12-02"
+  "name": "宏齊"
+ },
+ {
+  "sym": "1314.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "中石化"
  },
  {
   "sym": "2812.TW",
@@ -6789,79 +6961,313 @@
   "asOf": "2026-12-02"
  },
  {
-  "sym": "2356.TW",
+  "sym": "1605.TW",
   "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
   "moat": {
    "values": {
-    "roe": 0.11415194389614547,
-    "roic": 0.08713014727796356,
-    "capex_ocf": 0.6876081903010179,
-    "fcf_ni": 0.5027036183406293,
-    "ltd_fcf": 1.985226199373334,
-    "gross_margin": 0.053118061146012044
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
    },
    "checks": {
-    "roe": false,
-    "roic": false,
-    "capex_ocf": false,
-    "fcf_ni": false,
-    "ltd_fcf": true,
-    "gross_margin": false
-   },
-   "passed": 1,
-   "total": 6,
-   "allPass": false,
-   "missing": []
-  },
-  "fundamentals": {
-   "roe": 0.11415194389614547,
-   "roic": 0.08713014727796356,
-   "grossMargin": 0.053118061146012044,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [],
-  "yoc": null,
-  "name": "英業達",
-  "asOf": "2026-12-02"
- },
- {
-  "sym": "1101.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": -0.05009520285423448,
-    "roic": -0.007434292801478524,
-    "capex_ocf": 0.814075990713549,
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
     "fcf_ni": null,
-    "ltd_fcf": 26.84109930268645,
-    "gross_margin": 0.18395746552656908
-   },
-   "checks": {
-    "roe": false,
-    "roic": false,
-    "capex_ocf": false,
-    "fcf_ni": null,
-    "ltd_fcf": false,
-    "gross_margin": false
+    "ltd_fcf": null,
+    "gross_margin": null
    },
    "passed": 0,
    "total": 6,
    "allPass": false,
    "missing": [
-    "fcf_ni"
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
    ]
   },
   "fundamentals": {
-   "roe": -0.05009520285423448,
-   "roic": -0.007434292801478524,
-   "grossMargin": 0.18395746552656908,
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "華新"
+ },
+ {
+  "sym": "4526.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "東台"
+ },
+ {
+  "sym": "1802.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "台玻"
+ },
+ {
+  "sym": "1301.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "台塑"
+ },
+ {
+  "sym": "2801.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "彰銀"
+ },
+ {
+  "sym": "6213.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": null,
+    "roic": null,
+    "capex_ocf": null,
+    "fcf_ni": null,
+    "ltd_fcf": null,
+    "gross_margin": null
+   },
+   "passed": 0,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roe",
+    "roic",
+    "capex_ocf",
+    "fcf_ni",
+    "ltd_fcf",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": null,
+   "roic": null,
+   "grossMargin": null,
+   "eps": null,
+   "payout": null
+  },
+  "notes": [
+   "長期負債無資料，視為 0"
+  ],
+  "yoc": null,
+  "name": "聯茂"
+ },
+ {
+  "sym": "2884.TW",
+  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
+  "moat": {
+   "values": {
+    "roe": 0.12591382739815266,
+    "roic": null,
+    "capex_ocf": 0.06984968222022088,
+    "fcf_ni": 0.990245363201786,
+    "ltd_fcf": 2.3922225552232472,
+    "gross_margin": null
+   },
+   "checks": {
+    "roe": false,
+    "roic": null,
+    "capex_ocf": true,
+    "fcf_ni": true,
+    "ltd_fcf": true,
+    "gross_margin": null
+   },
+   "passed": 3,
+   "total": 6,
+   "allPass": false,
+   "missing": [
+    "roic",
+    "gross_margin"
+   ]
+  },
+  "fundamentals": {
+   "roe": 0.12591382739815266,
+   "roic": null,
+   "grossMargin": null,
    "eps": null,
    "payout": null
   },
   "notes": [],
   "yoc": null,
-  "name": "台泥",
+  "name": "玉山金",
   "asOf": "2026-12-02"
  },
  {
@@ -6902,162 +7308,6 @@
   "notes": [],
   "yoc": null,
   "name": "國泰金",
-  "asOf": "2026-12-02"
- },
- {
-  "sym": "2301.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": 0.16828753603026161,
-    "roic": 0.14362115440715792,
-    "capex_ocf": 0.47807618149423853,
-    "fcf_ni": 0.5017909578065106,
-    "ltd_fcf": 0.3955154350557723,
-    "gross_margin": 0.2290350741725349
-   },
-   "checks": {
-    "roe": false,
-    "roic": false,
-    "capex_ocf": false,
-    "fcf_ni": false,
-    "ltd_fcf": true,
-    "gross_margin": false
-   },
-   "passed": 1,
-   "total": 6,
-   "allPass": false,
-   "missing": []
-  },
-  "fundamentals": {
-   "roe": 0.16828753603026161,
-   "roic": 0.14362115440715792,
-   "grossMargin": 0.2290350741725349,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [],
-  "yoc": null,
-  "name": "光寶科",
-  "asOf": "2026-12-02"
- },
- {
-  "sym": "2845.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": 0.059720754008387215,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": -5.440133383995598,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "checks": {
-    "roe": false,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": false,
-    "ltd_fcf": false,
-    "gross_margin": null
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "roic",
-    "capex_ocf",
-    "gross_margin"
-   ]
-  },
-  "fundamentals": {
-   "roe": 0.059720754008387215,
-   "roic": null,
-   "grossMargin": null,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [],
-  "yoc": null,
-  "name": "遠東銀",
-  "asOf": "2026-12-02"
- },
- {
-  "sym": "1402.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": 0.03413633582249174,
-    "roic": 0.04264185176332924,
-    "capex_ocf": 0.340930898126426,
-    "fcf_ni": 3.602997776142584,
-    "ltd_fcf": 5.830505854113138,
-    "gross_margin": 0.19700811232098636
-   },
-   "checks": {
-    "roe": false,
-    "roic": false,
-    "capex_ocf": false,
-    "fcf_ni": true,
-    "ltd_fcf": false,
-    "gross_margin": false
-   },
-   "passed": 1,
-   "total": 6,
-   "allPass": false,
-   "missing": []
-  },
-  "fundamentals": {
-   "roe": 0.03413633582249174,
-   "roic": 0.04264185176332924,
-   "grossMargin": 0.19700811232098636,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [],
-  "yoc": null,
-  "name": "遠東新",
-  "asOf": "2026-12-02"
- },
- {
-  "sym": "2889.TW",
-  "error": "EPS 或價格無效（EPS<=0 或缺資料），無法計算收益率",
-  "moat": {
-   "values": {
-    "roe": 0.049746259203452464,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": -2.80930815483998,
-    "ltd_fcf": null,
-    "gross_margin": null
-   },
-   "checks": {
-    "roe": false,
-    "roic": null,
-    "capex_ocf": null,
-    "fcf_ni": false,
-    "ltd_fcf": false,
-    "gross_margin": null
-   },
-   "passed": 0,
-   "total": 6,
-   "allPass": false,
-   "missing": [
-    "roic",
-    "capex_ocf",
-    "gross_margin"
-   ]
-  },
-  "fundamentals": {
-   "roe": 0.049746259203452464,
-   "roic": null,
-   "grossMargin": null,
-   "eps": null,
-   "payout": null
-  },
-  "notes": [],
-  "yoc": null,
-  "name": "國票金",
   "asOf": "2026-12-02"
  }
 ]
